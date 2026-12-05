@@ -104,8 +104,10 @@ def test_complete_structured_parses_and_validates(tmp_path, monkeypatch):
     schema = {"type": "object", "required": ["name", "age"]}
     out = gw.complete_structured([{"role": "user", "content": "who"}], schema, role="chat")
     assert out == {"name": "Ada", "age": 36}
-    # response_format requested
-    assert _FakeAdapter.last["params"].get("response_format") == {"type": "json_object"}
+    # no response_format: Anthropic's OpenAI-compatible endpoint 400s on json_object, and on
+    # json_schema unless strict with additionalProperties false everywhere
+    assert "response_format" not in _FakeAdapter.last["params"]
+    assert "JSON" in _FakeAdapter.last["messages"][0]["content"]
 
 
 def test_complete_structured_missing_required_key_raises(tmp_path, monkeypatch):

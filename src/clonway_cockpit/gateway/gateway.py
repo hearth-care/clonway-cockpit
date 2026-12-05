@@ -90,9 +90,11 @@ class Gateway:
                 f"(no prose, no code fences): {json.dumps(schema)}"
             ),
         }
-        comp = self._call(
-            [instruction, *messages], role, {"response_format": {"type": "json_object"}}
-        )
+        # No response_format on purpose. Anthropic's OpenAI-compatible endpoint rejects
+        # json_object, and accepts json_schema only as strict=true with additionalProperties
+        # false on every object, which the fleet's schemas do not all satisfy. The instruction
+        # above plus _extract_json works on every provider.
+        comp = self._call([instruction, *messages], role, {})
         return _validate_required(_extract_json(comp.text), schema)
 
     def complete_tools(
@@ -172,8 +174,8 @@ def _extract_json(text: str) -> object:
 
     Heuristic: try the whole string, else the first ``{`` to the last ``}``. This
     fails *closed* — it raises rather than returning a wrong object — but it can't
-    recover a reply that contains two JSON objects. ``response_format=json_object``
-    (sent by ``complete_structured``) keeps well-behaved servers to one object.
+    recover a reply that contains two JSON objects. The instruction ``complete_structured`` sends keeps
+    well-behaved models to one.
     """
     try:
         return json.loads(text.strip())
