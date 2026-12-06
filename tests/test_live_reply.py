@@ -128,10 +128,19 @@ def test_finish_other_errors_propagate():
         r.finish("ans")
 
 
-def test_finish_without_start_creates_with_placeholder_id():
+def test_finish_without_start_edits_an_existing_placeholder():
+    # A replay after a restart: the placeholder an earlier attempt created is edited, not left.
     r, tr, _ = make()
     r.finish("ans")
-    assert tr.calls == [("create", "spaces/A", "ans", live_message_id("k"))]
+    assert tr.calls == [("update", f"spaces/A/messages/{live_message_id('k')}", "ans")]
+
+
+def test_finish_without_start_creates_when_no_placeholder_exists():
+    tr = Rec()
+    tr.fail_update = MessageNotFound("gone")
+    r, _, _ = make(tr)
+    r.finish("ans")
+    assert tr.calls[-1] == ("create", "spaces/A", "ans", live_message_id("k"))
 
 
 def test_fail_and_withdraw_never_raise():
