@@ -50,6 +50,13 @@ Record them here and bump the release tag before merging.
 
 ### Added
 
+- **One colleague experience in Chat.** New modules `colleague_engine` (a model turn with read
+  tools: `ColleagueTool`, `ToolBox`, `run_turn`), `colleague_chat` (`ColleagueChat`, the shared
+  direct-message conversation with live replies, memory, redelivery safety and the operator-only
+  air-gap) and `colleague_conformance` (`assert_colleague_experience`, `ScriptedModel`,
+  `harness_for`, `dm_event`, `added_event`) so every worker's Chat behaves the same and its tests
+  can prove it. Nothing changes for a worker until it mounts them; see `docs/colleague-chat.md`.
+
 - **Live replies: one Chat message per question.** A worker can now answer a Chat DM with a single
   message that starts as a placeholder ("…looking into it"), is edited in place with short progress
   lines while the agent works, and is finally edited into the plain-text answer, instead of leaving

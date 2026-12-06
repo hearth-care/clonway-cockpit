@@ -116,6 +116,8 @@ gate actually proves"). New workers inherit the whole thing from the template.
   via `CockpitClient` (`xops.drive`).
 - [docs/live-replies.md](docs/live-replies.md) — answering a Chat DM with one message that is
   edited in place (placeholder, progress lines, final answer); the worker adoption guide.
+- [docs/colleague-chat.md](docs/colleague-chat.md) — one shared Chat conversation for every
+  colleague (tools, memory, live reply) and the conformance check each worker's tests run.
 - [docs/fleet-conformance.md](docs/fleet-conformance.md) — which fleet workers are
   cockpit-conformant, verified when and against what commit (current source of truth
   for adoption status).
