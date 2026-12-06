@@ -11,6 +11,8 @@ Record them here and bump the release tag before merging.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-06
+
 ### Changed
 
 - **There is no built-in fleet bucket any more (breaking for workers that relied on it).**
