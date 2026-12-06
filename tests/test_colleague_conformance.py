@@ -212,3 +212,10 @@ def test_a_memory_failure_after_the_answer_keeps_the_answer():
     work()
     assert list(transport.live.values()) == ["All done."]
     assert DEFAULT_FAILURE_TEXT not in transport.live.values()
+
+
+def test_addon_sender_is_read_from_chat_user():
+    # A real add-on event carries the email only on chat.user, not on message.sender.
+    event = dm_event("hi", sender_email=OP, message_name="spaces/D/messages/9", shape="addon")
+    assert "email" not in event["chat"]["messagePayload"]["message"]["sender"]
+    assert normalize_event(event).sender_email == OP

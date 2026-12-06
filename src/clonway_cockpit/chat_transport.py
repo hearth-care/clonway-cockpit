@@ -84,12 +84,15 @@ def _text(value: object) -> str:
     return value if isinstance(value, str) else ""
 
 
-def _extract(*, kind: str, source: dict, raw: dict) -> NormalizedChatEvent:
+def _extract(
+    *, kind: str, source: dict, raw: dict, outer_user: dict | None = None
+) -> NormalizedChatEvent:
     """Pull the common ``{message, space, user}`` fields out of ``source`` (the add-on inner payload,
     or the classic flat event) into a :class:`NormalizedChatEvent`."""
     message = _as_dict(source.get("message"))
     space = _as_dict(source.get("space"))
-    user = _as_dict(source.get("user"))
+    # A Workspace add-on puts the acting user at ``chat.user``, beside the payload, not inside it.
+    user = _as_dict(source.get("user")) or _as_dict(outer_user)
     sender = _as_dict(message.get("sender"))
     return NormalizedChatEvent(
         kind=kind,
@@ -122,7 +125,9 @@ def normalize_event(event: dict) -> NormalizedChatEvent:
     for key, kind in _ADDON_PAYLOAD_KINDS.items():
         inner = chat.get(key)
         if isinstance(inner, dict):
-            return _extract(kind=kind, source=inner, raw=event)
+            return _extract(
+                kind=kind, source=inner, raw=event, outer_user=_as_dict(chat.get("user"))
+            )
     return NormalizedChatEvent(kind=UNKNOWN, raw=event)
 
 
