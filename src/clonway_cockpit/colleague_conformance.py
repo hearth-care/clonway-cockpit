@@ -32,11 +32,19 @@ def dm_event(
 ) -> dict:
     """A realistic DM MESSAGE event in the ``"addon"`` or ``"classic"`` shape."""
     name = message_name or f"{space}/messages/auto{next(_counter)}"
-    message = {"name": name, "text": text, "sender": {"email": sender_email, "type": "HUMAN"}}
+    user = {
+        "name": "users/1000",
+        "email": sender_email,
+        "displayName": "Test User",
+        "type": "HUMAN",
+    }
+    # Chat's message.sender carries no email in an add-on event: the email is only on chat.user.
+    sender = {"name": "users/1000", "displayName": "Test User", "type": "HUMAN"}
     space_obj = {"name": space, "type": "DM", "spaceType": "DIRECT_MESSAGE"}
-    user = {"email": sender_email, "displayName": "Test User"}
     if shape == "classic":
+        message = {"name": name, "text": text, "sender": {**sender, "email": sender_email}}
         return {"type": "MESSAGE", "message": message, "space": space_obj, "user": user}
+    message = {"name": name, "text": text, "sender": sender}
     if shape == "addon":
         return {
             "commonEventObject": {"hostApp": "CHAT"},
@@ -51,7 +59,12 @@ def dm_event(
 def added_event(*, sender_email: str, space: str = "spaces/DM1", shape: str = "addon") -> dict:
     """An ADDED_TO_SPACE event in either shape."""
     space_obj = {"name": space, "type": "DM", "spaceType": "DIRECT_MESSAGE"}
-    user = {"email": sender_email, "displayName": "Test User"}
+    user = {
+        "name": "users/1000",
+        "email": sender_email,
+        "displayName": "Test User",
+        "type": "HUMAN",
+    }
     if shape == "classic":
         return {"type": "ADDED_TO_SPACE", "space": space_obj, "user": user}
     if shape == "addon":
@@ -209,11 +222,14 @@ def assert_colleague_experience(
     if not name1.startswith(space + "/"):
         raise _fail("the right space", f"The message was created outside {space}: {name1}.")
     final1 = h.transport.live.get(name1)
-    if final1 != to_chat_text(answer1) or not any(e[0] == "update" for e in events):
+    # A colleague may add one fixed line of its own above or below the answer (Maud's
+    # freshness opening, Milo's "Live from Xero" line), so the answer must be contained in the
+    # final text rather than equal to it.
+    if to_chat_text(answer1) not in (final1 or "") or not any(e[0] == "update" for e in events):
         raise _fail(
             "editing the answer in place",
-            f"The message should end as {to_chat_text(answer1)!r} after an edit, but reads "
-            f"{final1!r}.",
+            f"The message should end containing {to_chat_text(answer1)!r} after an edit, but "
+            f"reads {final1!r}.",
         )
 
     # 3: memory.
