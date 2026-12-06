@@ -11,8 +11,10 @@ Record them here and bump the release tag before merging.
 
 ## [Unreleased]
 
-This line is v0.5.0 plus the live-reply work only, for workers that pin v0.5.0 and
-have not yet taken the screen changes on `main`. Release it as 0.5.1.
+## [0.5.1] - 2026-12-06
+
+v0.5.0 plus the live-reply work only, for workers that pin v0.5.0 and have not yet taken
+the screen changes released in 0.6.0. Nothing else from 0.6.0 is included.
 
 ### Added
 
