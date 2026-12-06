@@ -193,3 +193,22 @@ def test_tools_context_note_and_progress():
     assert "Today is Sunday.\n\nq" in model.inputs()[0]
     assert "Checking the rota…" in [t for k, _, t in transport.live_events if k == "update"]
     assert list(transport.live.values()) == ["All good"]
+
+
+def test_a_memory_failure_after_the_answer_keeps_the_answer():
+    class BrokenMemory:
+        def recent(self):
+            return []
+
+        def record(self, role, text):
+            raise OSError("disk full")
+
+    chat, model, transport, _ = build()
+    chat.memory = lambda space: BrokenMemory()
+    model.answer("All done.")
+    event = dm_event("hi", sender_email=OP, message_name="spaces/DM1/messages/x")
+    work = chat.accept(event).work
+    assert work is not None
+    work()
+    assert list(transport.live.values()) == ["All done."]
+    assert DEFAULT_FAILURE_TEXT not in transport.live.values()
