@@ -584,10 +584,123 @@ def test_build_serve_app_fail_closed_on_gateway_problems(tmp_path, monkeypatch):
 
 def test_run_fake_repl_round_trip():
     replies = run_fake(["hi demo"])
-    assert replies == ["spaces/LOCAL: Demo: hi demo"]
+    assert replies == [
+        "spaces/LOCAL: [create] \u2026looking into it",
+        "spaces/LOCAL: [update] Demo: hi demo",
+    ]
 
 
 def test_run_fake_with_memory_dir_carries_history(tmp_path):
     replies = run_fake(["hi", "again"], memory_dir=tmp_path)
-    assert replies == ["spaces/LOCAL: [2 msgs] hi", "spaces/LOCAL: [4 msgs] again"]
+    assert [r for r in replies if "[update]" in r] == [
+        "spaces/LOCAL: [update] [2 msgs] hi",
+        "spaces/LOCAL: [update] [4 msgs] again",
+    ]
     assert len(list(tmp_path.rglob("turn-*.md"))) == 4
+
+
+def _resp(body=b"{}", status=200):
+    return _FakeResponse(status=status, body=body)
+
+
+def test_rest_create_text_posts_with_message_id():
+    seen = []
+
+    def opener(request, timeout):
+        seen.append(request)
+        return _resp(json.dumps({"name": "spaces/A/messages/client-x"}).encode())
+
+    t = RestChatTransport(token_supplier=lambda: "tok", opener=opener)
+    name = t.create_text("spaces/A", "hi", message_id="client-x")
+    assert name == "spaces/A/messages/client-x"
+    assert seen[0].full_url == "https://chat.googleapis.com/v1/spaces/A/messages?messageId=client-x"
+    assert seen[0].get_method() == "POST"
+    assert json.loads(seen[0].data) == {"text": "hi"}
+
+
+def test_rest_create_text_409_returns_existing_name():
+    from urllib.error import HTTPError
+
+    def opener(request, timeout):
+        raise HTTPError(request.full_url, 409, "exists", {}, None)
+
+    t = RestChatTransport(token_supplier=lambda: "tok", opener=opener)
+    assert t.create_text("spaces/A", "hi", message_id="client-x") == "spaces/A/messages/client-x"
+
+
+def test_rest_create_text_other_http_error_propagates():
+    from urllib.error import HTTPError
+
+    def opener(request, timeout):
+        raise HTTPError(request.full_url, 500, "bad", {}, None)
+
+    t = RestChatTransport(token_supplier=lambda: "tok", opener=opener)
+    with pytest.raises(HTTPError):
+        t.create_text("spaces/A", "hi", message_id="client-x")
+
+
+def test_rest_update_text_patches_and_404_maps():
+    from urllib.error import HTTPError
+
+    from clonway_cockpit.live_reply import MessageNotFound
+
+    seen = []
+
+    def ok(request, timeout):
+        seen.append(request)
+        return _resp()
+
+    RestChatTransport(token_supplier=lambda: "tok", opener=ok).update_text(
+        "spaces/A/messages/m", "new"
+    )
+    assert seen[0].full_url == "https://chat.googleapis.com/v1/spaces/A/messages/m?updateMask=text"
+    assert seen[0].get_method() == "PATCH"
+    assert json.loads(seen[0].data) == {"text": "new"}
+
+    def gone(request, timeout):
+        raise HTTPError(request.full_url, 404, "nf", {}, None)
+
+    with pytest.raises(MessageNotFound):
+        RestChatTransport(token_supplier=lambda: "tok", opener=gone).update_text(
+            "spaces/A/messages/m", "x"
+        )
+
+
+def test_rest_delete_ignores_404():
+    from urllib.error import HTTPError
+
+    seen = []
+
+    def opener(request, timeout):
+        seen.append(request)
+        raise HTTPError(request.full_url, 404, "nf", {}, None)
+
+    RestChatTransport(token_supplier=lambda: "tok", opener=opener).delete_message(
+        "spaces/A/messages/m"
+    )
+    assert seen[0].get_method() == "DELETE"
+
+
+def test_fake_transport_records_create_update_delete():
+    from clonway_cockpit.live_reply import MessageNotFound
+
+    t = FakeChatTransport()
+    n = t.create_text("spaces/A", "p", message_id="client-1")
+    assert t.create_text("spaces/A", "other", message_id="client-1") == n
+    t.update_text(n, "final")
+    assert t.live[n] == "final"
+    t.delete_message(n)
+    assert n not in t.live
+    with pytest.raises(MessageNotFound):
+        t.update_text(n, "x")
+    assert [e[0] for e in t.live_events] == ["create", "update", "delete"]
+
+
+def test_serve_app_live_flag(monkeypatch):
+    from clonway_cockpit.chat_addon import _live_placeholder
+    from clonway_cockpit.live_reply import DEFAULT_PLACEHOLDER
+
+    assert _live_placeholder({}) == DEFAULT_PLACEHOLDER
+    assert _live_placeholder({"CLONWAY_CHAT_LIVE_REPLIES": "1"}) == DEFAULT_PLACEHOLDER
+    assert _live_placeholder({"CLONWAY_CHAT_LIVE_REPLIES": "0"}) is None
+    assert _live_placeholder({"CLONWAY_CHAT_LIVE_REPLIES": "False"}) is None

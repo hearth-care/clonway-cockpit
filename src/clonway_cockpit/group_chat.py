@@ -101,9 +101,32 @@ class FakeChatTransport:
 
     seeded: dict[str, list[ChatMessage]] = field(default_factory=dict)
     posted: list[tuple[str, str]] = field(default_factory=list)
+    # Live (edit-in-place) messages: current text by resource name, plus an ordered event log of
+    # ("create" | "update" | "delete", message_name, text) so tests and ``--fake`` can show the edits.
+    live: dict[str, str] = field(default_factory=dict)
+    live_events: list[tuple[str, str, str]] = field(default_factory=list)
 
     def post(self, space: str, text: str) -> None:
         self.posted.append((space, text))
+
+    def create_text(self, space: str, text: str, *, message_id: str) -> str:
+        name = f"{space}/messages/{message_id}"
+        if name not in self.live:  # an existing id is Chat's 409: reuse it untouched
+            self.live[name] = text
+            self.live_events.append(("create", name, text))
+        return name
+
+    def update_text(self, message_name: str, text: str) -> None:
+        from .live_reply import MessageNotFound
+
+        if message_name not in self.live:
+            raise MessageNotFound(message_name)
+        self.live[message_name] = text
+        self.live_events.append(("update", message_name, text))
+
+    def delete_message(self, message_name: str) -> None:
+        if self.live.pop(message_name, None) is not None:
+            self.live_events.append(("delete", message_name, ""))
 
     def iter_messages(self, space: str) -> Iterable[ChatMessage]:
         return list(self.seeded.get(space, []))

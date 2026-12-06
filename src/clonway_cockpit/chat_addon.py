@@ -14,6 +14,8 @@ import threading
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any, TextIO
+from urllib import error as urlerror
+from urllib import parse as urlparse
 from urllib import request as urlrequest
 from wsgiref.simple_server import make_server
 from wsgiref.types import StartResponse, WSGIApplication
@@ -24,6 +26,7 @@ from .colleague import Colleague, ColleagueRegistry, Completer, gateway_responde
 from .gateway import Gateway, GatewayConfig
 from .gateway.types import Message
 from .group_chat import FakeChatTransport
+from .live_reply import DEFAULT_PLACEHOLDER, MessageNotFound
 from .persona import Persona, PersonaRegistry
 
 CHAT_EVENTS_PATH = "/chat-events"
@@ -93,6 +96,53 @@ class RestChatTransport:
             status = int(response.getcode())
             if status < 200 or status >= 300:
                 raise RuntimeError(f"Google Chat post failed with HTTP {status}")
+
+    def _request(
+        self, method: str, url: str, payload: dict[str, str] | None = None
+    ) -> tuple[int, bytes]:
+        headers = {"Authorization": f"Bearer {self._token_supplier()}"}
+        data = None
+        if payload is not None:
+            data = json.dumps(payload).encode("utf-8")
+            headers["Content-Type"] = "application/json"
+        req = urlrequest.Request(url, data=data, method=method, headers=headers)
+        with self._opener(req, timeout=self._timeout) as response:
+            status = int(response.getcode())
+            if status < 200 or status >= 300:
+                raise RuntimeError(f"Google Chat {method} failed with HTTP {status}")
+            return status, response.read()
+
+    def create_text(self, space: str, text: str, *, message_id: str) -> str:
+        query = urlparse.urlencode({"messageId": message_id})
+        try:
+            _, raw = self._request(
+                "POST", f"{self._base_url}/{space}/messages?{query}", {"text": text}
+            )
+        except urlerror.HTTPError as exc:
+            if exc.code == 409:  # ALREADY_EXISTS: a redelivered event reuses its placeholder
+                return f"{space}/messages/{message_id}"
+            raise
+        try:
+            name = json.loads(raw.decode("utf-8")).get("name")
+        except (ValueError, AttributeError):
+            name = None
+        return name if isinstance(name, str) and name else f"{space}/messages/{message_id}"
+
+    def update_text(self, message_name: str, text: str) -> None:
+        query = urlparse.urlencode({"updateMask": "text"})
+        try:
+            self._request("PATCH", f"{self._base_url}/{message_name}?{query}", {"text": text})
+        except urlerror.HTTPError as exc:
+            if exc.code == 404:
+                raise MessageNotFound(message_name) from exc
+            raise
+
+    def delete_message(self, message_name: str) -> None:
+        try:
+            self._request("DELETE", f"{self._base_url}/{message_name}")
+        except urlerror.HTTPError as exc:
+            if exc.code != 404:
+                raise
 
     def iter_messages(self, space: str) -> Iterable[Any]:
         return iter(())
@@ -198,6 +248,11 @@ def build_responder(
     return remembering_responder(colleagues, completer, role=role, memory_base=memory_dir)
 
 
+def _live_placeholder(environ: dict[str, str]) -> str | None:
+    flag = environ.get("CLONWAY_CHAT_LIVE_REPLIES", "").strip().lower()
+    return None if flag in ("0", "false") else DEFAULT_PLACEHOLDER
+
+
 def build_serve_app(environ: dict[str, str]) -> WsgiApp:
     try:
         personas_dir = Path(environ["CLONWAY_CHAT_PERSONAS_DIR"])
@@ -226,6 +281,7 @@ def build_serve_app(environ: dict[str, str]) -> WsgiApp:
         allowlist=load_allowlist(),
         already_handled=seen.__contains__,
         mark_handled=seen.add,
+        live_placeholder=_live_placeholder(environ),
     )
     return build_addon_app(router, background=spawn_daemon_thread)
 
@@ -257,6 +313,7 @@ def run_fake(
         responder=responder,
         transport=transport,
         allowlist=frozenset({"owner@clonway.example"}),
+        live_placeholder=DEFAULT_PLACEHOLDER,
     )
     app = build_addon_app(router, background=run_inline)
     replies: list[str] = []
@@ -273,6 +330,7 @@ def run_fake(
         if not text:
             continue
         before = len(transport.posted)
+        live_before = len(transport.live_events)
         body = json.dumps(fake_dm_envelope(text)).encode("utf-8")
         env = {
             "REQUEST_METHOD": "POST",
@@ -283,6 +341,12 @@ def run_fake(
         app(env, start_response)
         for space, reply in transport.posted[before:]:
             rendered = f"{space}: {reply}"
+            replies.append(rendered)
+            if output is not None:
+                print(rendered, file=output)
+        for action, name, text in transport.live_events[live_before:]:
+            space = name.rsplit("/messages/", 1)[0]
+            rendered = f"{space}: [{action}] {text}" if text else f"{space}: [{action}]"
             replies.append(rendered)
             if output is not None:
                 print(rendered, file=output)

@@ -338,3 +338,104 @@ def test_non_string_envelope_fields_are_coerced_not_stringified():
     ev = normalize_event(weird)
     assert ev.text == ""
     assert ev.sender_email == ""  # neither field coerces to a repr string
+
+
+# --- live replies (opt-in) --------------------------------------------------------------------
+
+
+def _live_router(responder, transport=None, **kw):
+    transport = transport or FakeChatTransport()
+    router = ChatRouter(
+        registry=PersonaRegistry.from_personas([_milo()]),
+        responder=responder,
+        transport=transport,
+        allowlist=frozenset({"owner@clonway.example"}),
+        live_placeholder="\u2026thinking",
+        **kw,
+    )
+    return router, transport
+
+
+def test_live_dm_edits_one_message_and_posts_nothing_new():
+    from clonway_cockpit.live_reply import report_progress
+
+    def responder(persona, message):
+        report_progress("never sent: throttled")
+        return "the answer"
+
+    router, tr = _live_router(responder)
+    out = router.handle_event(addon_message("hello"))
+    assert out.replies[0].text == "the answer"
+    assert tr.posted == []
+    assert [e[0] for e in tr.live_events] == ["create", "update"]
+    (name,) = tr.live
+    assert tr.live[name] == "the answer"
+    assert tr.live_events[0][2] == "\u2026thinking"
+
+
+def test_live_dm_none_withdraws_placeholder():
+    router, tr = _live_router(lambda p, m: None)
+    out = router.handle_event(addon_message("hello"))
+    assert out.replies == [] and tr.live == {}
+    assert [e[0] for e in tr.live_events] == ["create", "delete"]
+
+
+def test_live_dm_failure_edits_to_apology_and_reraises_then_retry_reuses_bubble():
+    calls = {"n": 0}
+
+    def responder(persona, message):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise RuntimeError("model down")
+        return "second time lucky"
+
+    seen: set[str] = set()
+    router, tr = _live_router(responder, already_handled=seen.__contains__, mark_handled=seen.add)
+    with pytest.raises(RuntimeError):
+        router.handle_event(addon_message("hello"))
+    (name,) = tr.live
+    assert "went wrong" in tr.live[name]
+    assert seen == set()
+    router.handle_event(addon_message("hello"))
+    assert list(tr.live) == [name]
+    assert tr.live[name] == "second time lucky"
+
+
+def test_live_off_by_default_and_for_non_live_transport():
+    router = ChatRouter(
+        registry=PersonaRegistry.from_personas([_milo()]),
+        responder=lambda p, m: "x",
+        transport=FakeChatTransport(),
+        allowlist=frozenset({"owner@clonway.example"}),
+    )
+    router.handle_event(addon_message("hello"))
+    assert router.transport.posted == [("spaces/AAA", "x")]
+
+    class PostOnly:
+        def __init__(self):
+            self.posted = []
+
+        def post(self, space, text):
+            self.posted.append((space, text))
+
+        def iter_messages(self, space):
+            return []
+
+    po = PostOnly()
+    router2, _ = _live_router(lambda p, m: "y", transport=po)
+    router2.handle_event(addon_message("hello"))
+    assert po.posted == [("spaces/AAA", "y")]
+
+
+def test_live_key_falls_back_when_no_message_id():
+    router, tr = _live_router(lambda p, m: "a")
+    router.handle_event(addon_message("hello", msg_id=""))
+    router.handle_event(addon_message("hello", msg_id=""))
+    assert len(tr.live) == 1
+
+
+def test_live_space_routing_unchanged():
+    router, tr = _live_router(lambda p, m: "room reply")
+    router.handle_event(addon_message("@milo hi", space_type="ROOM"))
+    assert tr.posted == [("spaces/AAA", "room reply")]
+    assert tr.live == {}

@@ -11,7 +11,7 @@ Record them here and bump the release tag before merging.
 
 ## [Unreleased]
 
-- Screens now use plain words for what a person sees ("latest" for the feed row, "same as typing" for the command chip, "before this can run" / "not ready yet" for checks, "guide" for the screen label). Agent frames and ids are unchanged. The public template and tests no longer name the real Google Cloud project.
+## [0.6.0] - 2026-12-06
 
 ### Changed
 
@@ -51,6 +51,27 @@ Record them here and bump the release tag before merging.
   long labels no longer run into their status.
 
 ### Added
+
+- **One colleague experience in Chat.** New modules `colleague_engine` (a model turn with read
+  tools: `ColleagueTool`, `ToolBox`, `run_turn`), `colleague_chat` (`ColleagueChat`, the shared
+  direct-message conversation with live replies, memory, redelivery safety and the operator-only
+  air-gap) and `colleague_conformance` (`assert_colleague_experience`, `ScriptedModel`,
+  `harness_for`, `dm_event`, `added_event`) so every worker's Chat behaves the same and its tests
+  can prove it. Nothing changes for a worker until it mounts them; see `docs/colleague-chat.md`.
+
+- **Live replies: one Chat message per question.** A worker can now answer a Chat DM with a single
+  message that starts as a placeholder ("…looking into it"), is edited in place with short progress
+  lines while the agent works, and is finally edited into the plain-text answer, instead of leaving
+  the placeholder behind and posting the answer as a second message. New modules `live_reply`
+  (`LiveReply`, `run_live`, `report_progress`, `ToolProgress`, the three-method
+  `LiveMessageTransport`) and `chat_text` (`to_chat_text`, which turns model Markdown into Chat's
+  own formatting). `RestChatTransport` and `FakeChatTransport` gain `create_text`, `update_text` and
+  `delete_message`. `ChatRouter` takes an opt-in `live_placeholder`; the shipped `--serve` app turns
+  it on unless `CLONWAY_CHAT_LIVE_REPLIES` is `0` or `false`, and the `--fake` loop now prints the
+  create and update steps. A redelivered Chat event reuses the same message. See
+  `docs/live-replies.md`.
+
+- Screens now use plain words for what a person sees ("latest" for the feed row, "same as typing" for the command chip, "before this can run" / "not ready yet" for checks, "guide" for the screen label). Agent frames and ids are unchanged. The public template and tests no longer name the real Google Cloud project.
 
 - A pytest guard that keeps a worker's tests off live storage:
   `pytest_plugins = ["clonway_cockpit.testing.no_live_storage"]` in `tests/conftest.py` is the
