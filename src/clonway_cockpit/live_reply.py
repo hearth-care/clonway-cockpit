@@ -118,9 +118,14 @@ class LiveReply:
         with self._lock:
             self._finished = True
             if not self._started:
-                self._name = self._transport.create_text(
-                    self._space, text, message_id=live_message_id(self._key)
-                )
+                # A replay may find the placeholder an earlier attempt created: edit it if it
+                # exists (a create would hit the 409 path and leave the old text in place).
+                try:
+                    self._transport.update_text(self._name, text)
+                except MessageNotFound:
+                    self._name = self._transport.create_text(
+                        self._space, text, message_id=live_message_id(self._key)
+                    )
                 self._started = True
                 self._last_text = text
                 self._last_write = self._clock()
