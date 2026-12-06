@@ -11,6 +11,30 @@ Record them here and bump the release tag before merging.
 
 ## [Unreleased]
 
+This line is v0.5.0 plus the live-reply work only, for workers that pin v0.5.0 and
+have not yet taken the screen changes on `main`. Release it as 0.5.1.
+
+### Added
+
+- **One colleague experience in Chat.** New modules `colleague_engine` (a model turn with read
+  tools: `ColleagueTool`, `ToolBox`, `run_turn`), `colleague_chat` (`ColleagueChat`, the shared
+  direct-message conversation with live replies, memory, redelivery safety and the operator-only
+  air-gap) and `colleague_conformance` (`assert_colleague_experience`, `ScriptedModel`,
+  `harness_for`, `dm_event`, `added_event`) so every worker's Chat behaves the same and its tests
+  can prove it. Nothing changes for a worker until it mounts them; see `docs/colleague-chat.md`.
+
+- **Live replies: one Chat message per question.** A worker can now answer a Chat DM with a single
+  message that starts as a placeholder ("…looking into it"), is edited in place with short progress
+  lines while the agent works, and is finally edited into the plain-text answer, instead of leaving
+  the placeholder behind and posting the answer as a second message. New modules `live_reply`
+  (`LiveReply`, `run_live`, `report_progress`, `ToolProgress`, the three-method
+  `LiveMessageTransport`) and `chat_text` (`to_chat_text`, which turns model Markdown into Chat's
+  own formatting). `RestChatTransport` and `FakeChatTransport` gain `create_text`, `update_text` and
+  `delete_message`. `ChatRouter` takes an opt-in `live_placeholder`; the shipped `--serve` app turns
+  it on unless `CLONWAY_CHAT_LIVE_REPLIES` is `0` or `false`, and the `--fake` loop now prints the
+  create and update steps. A redelivered Chat event reuses the same message. See
+  `docs/live-replies.md`.
+
 ## [0.5.0] - 2026-10-18
 
 ### Added
