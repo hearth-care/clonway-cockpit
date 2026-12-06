@@ -188,12 +188,22 @@ class ColleagueChat:
                 )
                 answer = to_chat_text(result.text)
                 reply.finish(answer)
-            if memory is not None:
-                memory.record(_USER, text)
-                memory.record(_PERSONA, answer)
-            if name and self.seen is not None:
-                self.seen.add(name)
         except BaseException as exc:
             log.warning("colleague chat turn failed: %s", type(exc).__name__)
             reply.fail(self.failure_text)
             raise
+        # The answer is on screen now. Bookkeeping that fails after this point is logged and
+        # must never turn a delivered answer into the apology text.
+        try:
+            if memory is not None:
+                memory.record(_USER, text)
+                memory.record(_PERSONA, answer)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("colleague chat could not record the turn: %s", type(exc).__name__)
+        if name and self.seen is not None:
+            try:
+                self.seen.add(name)
+            except Exception as exc:  # noqa: BLE001
+                log.warning(
+                    "colleague chat could not mark the message seen: %s", type(exc).__name__
+                )
