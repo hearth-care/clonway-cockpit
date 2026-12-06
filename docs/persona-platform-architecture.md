@@ -368,3 +368,5 @@ worker-edge + operator-deploy step, not another framework edge build. See
 [`chat-transport.md`](chat-transport.md) → "Operator deploy runbook" + the `remembering_responder`
 dedup prerequisites in [`thread-memory.md`](thread-memory.md). Watched-working = one real DM, in
 voice, remembered across two turns.
+
+See also [`colleague-chat.md`](colleague-chat.md): one Chat experience for every colleague, with a conformance kit.

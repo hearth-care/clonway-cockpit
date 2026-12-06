@@ -189,3 +189,5 @@ Normalisation never raises (unknown shape → ignored). The router acts only on 
 deliberately) but acked-and-ignored here. Cards/buttons and the live deploy remain worker/operator
 work; the reference HTTP route, REST poster, local fake, durable dedup store, and memory selector are
 shipped in `chat_addon.py`. Per-space multi-turn memory is documented in `docs/thread-memory.md`.
+
+See also [`colleague-chat.md`](colleague-chat.md): the shared DM conversation and its conformance check.

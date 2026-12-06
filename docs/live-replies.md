@@ -107,3 +107,5 @@ def delete_message(self, message_name) -> None: ...            # DELETE; ignore 
 Then either set `ChatRouter(live_placeholder=DEFAULT_PLACEHOLDER)` or call `run_live` from your own
 handler. `FakeChatTransport` implements the same three methods in memory and records each step in
 `live_events` for tests.
+
+See also [`colleague-chat.md`](colleague-chat.md): the shared conversation that mounts live replies for every colleague.
