@@ -11,6 +11,20 @@ Record them here and bump the release tag before merging.
 
 ## [Unreleased]
 
+### Added
+
+- **Live replies: one Chat message per question.** A worker can now answer a Chat DM with a single
+  message that starts as a placeholder ("…looking into it"), is edited in place with short progress
+  lines while the agent works, and is finally edited into the plain-text answer, instead of leaving
+  the placeholder behind and posting the answer as a second message. New modules `live_reply`
+  (`LiveReply`, `run_live`, `report_progress`, `ToolProgress`, the three-method
+  `LiveMessageTransport`) and `chat_text` (`to_chat_text`, which turns model Markdown into Chat's
+  own formatting). `RestChatTransport` and `FakeChatTransport` gain `create_text`, `update_text` and
+  `delete_message`. `ChatRouter` takes an opt-in `live_placeholder`; the shipped `--serve` app turns
+  it on unless `CLONWAY_CHAT_LIVE_REPLIES` is `0` or `false`, and the `--fake` loop now prints the
+  create and update steps. A redelivered Chat event reuses the same message. See
+  `docs/live-replies.md`.
+
 - Screens now use plain words for what a person sees ("latest" for the feed row, "same as typing" for the command chip, "before this can run" / "not ready yet" for checks, "guide" for the screen label). Agent frames and ids are unchanged. The public template and tests no longer name the real Google Cloud project.
 
 ### Changed

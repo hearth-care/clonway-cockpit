@@ -134,11 +134,19 @@ Environment contract for `--serve`:
 | `CLONWAY_CHAT_OPERATORS` | Comma-separated operator allowlist; unset trusts no one. |
 | `CLONWAY_CHAT_SEEN_FILE` | Durable dedup file, default `.cockpit/chat-seen.txt`. |
 | `CLONWAY_CHAT_MEMORY_DIR` | Optional durable private-memory root; when set, `build_serve_app` uses per-thread memory. Must not be Cloud Run `/tmp`. |
+| `CLONWAY_CHAT_LIVE_REPLIES` | Live replies (one message edited in place, see [`live-replies.md`](live-replies.md)) are on by default in `--serve`; set `0` or `false` to go back to posting a separate message. |
 | `PORT` | Cloud Run listen port; `--port` overrides locally. |
 
 Per-space **multi-turn memory** is available framework-side via `CLONWAY_CHAT_MEMORY_DIR`, or by
 calling `build_responder(..., memory_dir=Path(...))` directly in tests/custom servers. Keep durable
 dedup enabled so redelivery does not record duplicate turns.
+
+## Live replies
+
+A DM can be answered with one message that is edited in place (placeholder, progress, final answer)
+instead of a placeholder plus a second message. It is opt-in on `ChatRouter(live_placeholder=...)`
+and on by default in `build_serve_app`. The worker adoption guide is
+[`live-replies.md`](live-replies.md).
 
 ## Operator deploy runbook (the load-bearing other half)
 

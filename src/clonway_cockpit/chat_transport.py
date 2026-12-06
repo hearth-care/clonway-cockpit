@@ -22,6 +22,7 @@ stays ``rich``-only. See ``docs/chat-transport.md`` and the design spec
 
 from __future__ import annotations
 
+import hashlib
 import os
 import threading
 from collections.abc import Callable
@@ -35,6 +36,7 @@ from .group_chat import (
     domain_match,
     is_command,
 )
+from .live_reply import LiveMessageTransport, LiveReply, live_progress
 from .persona import Persona, PersonaRegistry
 
 # Event kinds (the classifier output). MESSAGE is the only kind v1 acts on; the rest are
@@ -215,6 +217,9 @@ class ChatRouter:
     domain_matches: Callable[[str, Persona], bool] | None = None
     already_handled: Callable[[str], bool] | None = None
     mark_handled: Callable[[str], None] | None = None
+    # Opt-in live replies (see docs/live-replies.md): when set (and the transport implements
+    # LiveMessageTransport) a DM answer is one message: this placeholder, edited into the answer.
+    live_placeholder: str | None = None
     _dedupe_lock: threading.RLock = field(default_factory=threading.RLock, init=False, repr=False)
 
     def handle_event(self, event: dict) -> ChatOutcome:
@@ -240,7 +245,7 @@ class ChatRouter:
             return ChatOutcome(MESSAGE, [], norm.space_id, ignored="duplicate")
         message = to_chat_message(norm, self.allowlist)
         if norm.space_type == "DM":
-            replies = self._handle_dm(message)
+            replies = self._handle_dm(message, norm.message_id)
         else:
             replies = self._handle_space(message)
         # Mark handled ONLY after routing + delivery succeeded. If the responder or transport.post
@@ -251,7 +256,19 @@ class ChatRouter:
             self.mark_handled(norm.message_id)
         return ChatOutcome(MESSAGE, replies, norm.space_id)
 
-    def _handle_dm(self, message: ChatMessage) -> list[PostedReply]:
+    def _live_transport(self) -> LiveMessageTransport | None:
+        if self.live_placeholder is not None and isinstance(self.transport, LiveMessageTransport):
+            return self.transport
+        return None
+
+    def _handle_dm(self, message: ChatMessage, message_id: str = "") -> list[PostedReply]:
+        live = self._live_transport()
+        # The key makes the placeholder id stable across redeliveries. It is the inbound
+        # ``message.name``; when Chat sent none, fall back to space + a hash of the text (two
+        # identical texts in one space then share a bubble).
+        base_key = message_id or (
+            f"{message.space}:{hashlib.sha256(message.text.encode()).hexdigest()[:16]}"
+        )
         personas = self.registry.all()
         sole = len(personas) == 1
         matcher = self.domain_matches or domain_match
@@ -259,12 +276,34 @@ class ChatRouter:
         for persona in personas:
             if not _responds_in_dm(message, persona, sole=sole, matcher=matcher):
                 continue
-            reply = self.responder(persona, message)
+            if live is not None:
+                reply = self._respond_live(live, persona, message, f"{base_key}:{persona.handle}")
+            else:
+                reply = self.responder(persona, message)
+                if reply is not None:
+                    self.transport.post(message.space, reply)
             if reply is None:
                 continue
-            self.transport.post(message.space, reply)
             replies.append(PostedReply(handle=persona.handle, text=reply))
         return replies
+
+    def _respond_live(
+        self, live: LiveMessageTransport, persona: Persona, message: ChatMessage, key: str
+    ) -> str | None:
+        assert self.live_placeholder is not None
+        live_reply = LiveReply(live, message.space, key=key, placeholder=self.live_placeholder)
+        live_reply.start()
+        try:
+            with live_progress(live_reply):
+                reply = self.responder(persona, message)
+        except BaseException:
+            live_reply.fail()
+            raise
+        if reply is None:
+            live_reply.withdraw()
+            return None
+        live_reply.finish(reply)
+        return reply
 
     def _handle_space(self, message: ChatMessage) -> list[PostedReply]:
         orchestrator = GroupChatOrchestrator(
