@@ -45,7 +45,7 @@
 **Interfaces:**
 - Produces: `WRITING_RULES: str`; `with_writing_rules(prompt: str, *, rules: str = WRITING_RULES) -> str`; `compose_system_prompt(soul: str, *, constitution: str = DEFAULT_CONSTITUTION, writing_rules: str | None = WRITING_RULES) -> str`.
 
-- [ ] **Step 1: Failing tests**
+- [x] **Step 1: Failing tests**
 
 ```python
 def test_rules_open_with_scope_and_end_with_no_invented_personality():
@@ -73,10 +73,10 @@ def test_composer_without_writing_rules_matches_the_old_shape(off):
     assert prompt.count("---") == 2  # the one existing separator line
 ```
 
-- [ ] **Step 2: Run, expect failure** — `uv run pytest tests/test_writing_rules.py tests/test_persona_soul.py -q`
-- [ ] **Step 3: Implement.** `WRITING_RULES` is the block from the spec's doc, with a module docstring crediting Unslop and naming the commit. `with_writing_rules` returns the prompt unchanged when the rules are already in it. The composer places the block between the soul and the existing separator.
-- [ ] **Step 4: Run, expect pass.**
-- [ ] **Step 5: Commit.**
+- [x] **Step 2: Run, expect failure** — `uv run pytest tests/test_writing_rules.py tests/test_persona_soul.py -q`
+- [x] **Step 3: Implement.** `WRITING_RULES` is the block from the spec's doc, with a module docstring crediting Unslop and naming the commit. `with_writing_rules` returns the prompt unchanged when the rules are already in it. The composer places the block between the soul and the existing separator.
+- [x] **Step 4: Run, expect pass.**
+- [x] **Step 5: Commit.**
 
 ### Task 2: Unslop's scanner, copied in, behind `scan_prose`
 
@@ -88,7 +88,7 @@ def test_composer_without_writing_rules_matches_the_old_shape(off):
 **Interfaces:**
 - Produces: `scan_prose(text: str, *, genre: str = "prose") -> ProseScan`; frozen dataclass `ProseScan(words: int, phrase_hits: tuple[dict, ...], structure_flags: tuple[dict, ...], em_dashes: int, bold_spans: int, exclamation_marks: int)` with property `hits -> int` (phrase hits plus structure flags) and `summary() -> str` of the form `words=52 unslop_hits=3 em_dashes=1 bold=2 exclamations=0`.
 
-- [ ] **Step 1: Failing tests**
+- [x] **Step 1: Failing tests**
 
 ```python
 SLOPPY = ("Here's the thing: this boiler plays a vital role in the home. "
@@ -115,10 +115,10 @@ def test_vendored_files_match_the_recorded_originals_apart_from_imports():
     # recorded there must reproduce that hash.
 ```
 
-- [ ] **Step 2: Run, expect failure.**
-- [ ] **Step 3: Copy the four files from the scratch copies fetched at the source commit; replace each `HERE`/`sys.path.insert` pair and bare `from _lang import` / `from readability_metrics import` with package-relative imports. Write `NOTICE.md` (source URL, commit, date read, the licence as the README states it, sha256 per original, the import change). Write `scan_prose`.**
-- [ ] **Step 4: Run, expect pass; `uv run ruff check . && uv run ruff format --check . && uv run mypy`.**
-- [ ] **Step 5: Commit.**
+- [x] **Step 2: Run, expect failure.**
+- [x] **Step 3: Copy the four files from the scratch copies fetched at the source commit; replace each `HERE`/`sys.path.insert` pair and bare `from _lang import` / `from readability_metrics import` with package-relative imports. Write `NOTICE.md` (source URL, commit, date read, the licence as the README states it, sha256 per original, the import change). Write `scan_prose`.**
+- [x] **Step 4: Run, expect pass; `uv run ruff check . && uv run ruff format --check . && uv run mypy`.**
+- [x] **Step 5: Commit.**
 
 ### Task 3: Release 0.7.0
 

@@ -11,6 +11,33 @@ Record them here and bump the release tag before merging.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-12
+
+### Changed
+
+- **Every prompt built by `compose_system_prompt` now carries the fleet's writing rules (a
+  behaviour change for every worker that composes a persona).** Ollie asked on 12 December 2026
+  that every agent write under the Unslop skill's rules. The composer now builds the soul,
+  then `WRITING_RULES`, then the constitution, which stays last. **At the next pin bump a
+  worker's chat replies and drafts change in style with no code change:** they open on the
+  answer, drop closing offers of more help, use fewer bold labels and no em-dashes. In a trial
+  on Gareth's made-up care home his replies came out 27% shorter with the same facts. The rules
+  defer to the tone, greeting, sign-off and layout a soul asks for, and say that facts outrank
+  every style rule. A worker test that pins the exact composed prompt needs updating; a prompt
+  whose answer is not prose can pass `writing_rules=None` to get the old shape back.
+
+### Added
+
+- `clonway_cockpit.writing_rules`: `WRITING_RULES`, the one copy of the rules (about 300 words,
+  our own wording of Unslop's catalogue and its fact-protection rules), and
+  `with_writing_rules(prompt)`, which appends them to a prompt a worker builds without the
+  composer. Wrapping twice is safe. Workers import the rules; none keeps its own copy.
+- `clonway_cockpit.unslop.scan_prose(text)`: counts the machine-writing habits in a piece of
+  text using two of Unslop's own scanner scripts, copied under `unslop/_vendor` with a notice of
+  their source, commit and stated MIT licence. It returns a `ProseScan` with Unslop's hits and
+  plain counts of words, em-dashes, bold spans and exclamation marks. It is for tests and
+  evaluation runs; nothing scans or rewrites a live message.
+
 ## [0.6.0] - 2026-12-06
 
 ### Changed
