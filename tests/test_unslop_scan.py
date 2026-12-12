@@ -46,6 +46,11 @@ def test_nothing_to_scan_is_zero_hits(text):
     assert scan_prose(text).hits == 0
 
 
+def test_an_unknown_genre_is_refused_rather_than_scanned_as_nothing():
+    with pytest.raises(ValueError, match="genre must be one of"):
+        scan_prose(SLOPPY, genre="letter")
+
+
 def test_quoted_words_are_not_counted_against_the_writer():
     quoted = 'The supplier wrote "at the end of the day we offer synergy" in the quote.'
     assert scan_prose(quoted).hits == 0

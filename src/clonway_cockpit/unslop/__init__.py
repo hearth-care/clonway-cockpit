@@ -20,6 +20,8 @@ from ._vendor._lang import words as _words
 from ._vendor.banned_phrase_scan import scan_for_violations as _scan_phrases
 from ._vendor.structure_scan import scan as _scan_structure
 
+_GENRES = frozenset({"prose", "docs", "social"})
+
 # Markdown bold (**x**) and Google Chat bold (*x*); the fleet's chat apps use the second.
 _BOLD = re.compile(r"\*\*[^*\n]+\*\*|(?<![\w*])\*[^*\s][^*\n]*\*(?![\w*])")
 
@@ -48,7 +50,12 @@ class ProseScan:
 def scan_prose(text: str, *, genre: str = "prose") -> ProseScan:
     """Scan ``text`` with Unslop's phrase and structure scanners. ``genre`` is Unslop's:
     "prose", "docs" (bold-label lists are normal) or "social" (one-line paragraphs are normal).
-    Words inside double quotes or code are someone else's and are not counted."""
+
+    Unslop's hits skip words inside double quotes or code, which are someone else's. The plain
+    counts (words, em-dashes, bold, exclamation marks) cover the whole text, and the bold count
+    is an upper bound: a ``*starred*`` span counts whether it was meant as bold or as italics."""
+    if genre not in _GENRES:
+        raise ValueError(f"genre must be one of {sorted(_GENRES)}, not {genre!r}")
     if not text.strip():
         return ProseScan(0, (), (), 0, 0, 0)
     return ProseScan(

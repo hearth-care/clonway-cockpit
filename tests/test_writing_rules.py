@@ -43,3 +43,9 @@ def test_composer_without_writing_rules_has_no_empty_section(off):
     prompt = compose_system_prompt("You are Milo.", writing_rules=off)
     assert "How you write." not in prompt
     assert prompt.startswith("You are Milo.\n\n--- The rules below are mandatory")
+
+
+def test_composer_does_not_repeat_rules_a_soul_already_carries():
+    prompt = compose_system_prompt(with_writing_rules("You are Gareth."))
+    assert prompt.count("How you write.") == 1
+    assert prompt.index("How you write.") < prompt.index("non-negotiable")

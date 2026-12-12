@@ -89,7 +89,8 @@ def compose_system_prompt(
         raise SoulError("soul must not be empty")
     validate_constitution(constitution)
     rules = (writing_rules or "").strip()
-    character = f"{soul}\n\n{rules}" if rules else soul
+    # A soul a worker already passed through with_writing_rules carries the block once, not twice.
+    character = f"{soul}\n\n{rules}" if rules and rules not in soul else soul
     return f"{character}{_SEPARATOR}{constitution.strip()}\n"
 
 
