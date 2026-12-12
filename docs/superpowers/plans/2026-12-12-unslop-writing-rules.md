@@ -1,6 +1,6 @@
 # Unslop Writing Rules Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Every fleet agent writes its chat replies, email drafts, letters and summaries under one shared block of Unslop-derived writing rules, checked in testing with Unslop's own scanner.
 
@@ -124,10 +124,10 @@ def test_vendored_files_match_the_recorded_originals_apart_from_imports():
 
 **Files:** `CHANGELOG.md`, `pyproject.toml`, `uv.lock`
 
-- [ ] **Step 1:** Move the Unreleased notes into `## [0.7.0] - 2026-12-12`. The entry says, first, that every prompt built by `compose_system_prompt` now carries the writing rules, so a worker's replies change in style at its next pin bump; then names `with_writing_rules`, `clonway_cockpit.unslop.scan_prose`, and `writing_rules=None` as the way out.
-- [ ] **Step 2:** `version = "0.7.0"`; `uv lock`.
-- [ ] **Step 3:** Full gate: `uv run pytest -q`, ruff, mypy. Label the pull request `run-ci`; all checks green on the head commit.
-- [ ] **Step 4:** Merge; confirm the release workflow created tag `v0.7.0`.
+- [x] **Step 1:** Move the Unreleased notes into `## [0.7.0] - 2026-12-12`. The entry says, first, that every prompt built by `compose_system_prompt` now carries the writing rules, so a worker's replies change in style at its next pin bump; then names `with_writing_rules`, `clonway_cockpit.unslop.scan_prose`, and `writing_rules=None` as the way out.
+- [x] **Step 2:** `version = "0.7.0"`; `uv lock`.
+- [x] **Step 3:** Full gate: `uv run pytest -q`, ruff, mypy. Label the pull request `run-ci`; all checks green on the head commit.
+- [x] **Step 4:** Merge; confirm the release workflow created tag `v0.7.0`.
 
 ---
 
@@ -174,6 +174,6 @@ Pin moves from commit `97db7f28`. Apply `with_writing_rules` to the weekly synth
 
 ### Task 12: Confirm live and report
 
-- [ ] For each merged worker: the deploy run finished green and the running revision is built from the merge commit.
-- [ ] Tell Ollie which agents are covered and which are not, with each before-and-after pair.
-- [ ] Retro at `docs/retros/2026-12-12-unslop-writing-rules.md`.
+- [x] For each merged worker: the deploy run finished green and the running revision is built from the merge commit.
+- [x] Tell Ollie which agents are covered and which are not, with each before-and-after pair.
+- [x] Retro at `docs/retros/2026-12-12-unslop-writing-rules.md`.
