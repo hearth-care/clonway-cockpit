@@ -21,6 +21,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from .writing_rules import WRITING_RULES
+
 DEFAULT_CONSTITUTION = """\
 These rules are non-negotiable and your character never overrides them:
 - Never fabricate numbers, facts, or quotes; say "I don't know" when you are unsure.
@@ -69,15 +71,26 @@ def validate_constitution(constitution: str) -> None:
         raise SoulError(f"constitution missing required guardrail phrase(s): {missing}")
 
 
-def compose_system_prompt(soul: str, *, constitution: str = DEFAULT_CONSTITUTION) -> str:
-    """Stack the swappable ``soul`` on top of the mandatory ``constitution`` into one system
-    prompt. Raises :class:`SoulError` if the soul is empty or the constitution is missing a
-    required guardrail phrase."""
+def compose_system_prompt(
+    soul: str,
+    *,
+    constitution: str = DEFAULT_CONSTITUTION,
+    writing_rules: str | None = WRITING_RULES,
+) -> str:
+    """Stack the swappable ``soul``, then the fleet's writing rules, on top of the mandatory
+    ``constitution`` into one system prompt. Raises :class:`SoulError` if the soul is empty or
+    the constitution is missing a required guardrail phrase.
+
+    The writing rules come after the soul because they defer to the tone it sets, and before
+    the constitution so that no style rule is ever the last word over a safety rule. Pass
+    ``writing_rules=None`` for a prompt whose answer is not prose for a person."""
     soul = soul.strip()
     if not soul:
         raise SoulError("soul must not be empty")
     validate_constitution(constitution)
-    return f"{soul}{_SEPARATOR}{constitution.strip()}\n"
+    rules = (writing_rules or "").strip()
+    character = f"{soul}\n\n{rules}" if rules else soul
+    return f"{character}{_SEPARATOR}{constitution.strip()}\n"
 
 
 def load_soul(path: Path) -> str:
