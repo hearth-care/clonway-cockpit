@@ -55,6 +55,8 @@ addopts = "-ra --strict-markers"
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# Unslop's scanner, copied in and kept byte-close to the original (see its NOTICE.md).
+extend-exclude = ["src/clonway_cockpit/unslop/_vendor"]
 
 [tool.ruff.lint]
 select = [
@@ -79,3 +81,7 @@ check_untyped_defs = true
 warn_redundant_casts = true
 warn_unused_ignores = true
 no_implicit_optional = true
+
+[[tool.mypy.overrides]]
+module = "clonway_cockpit.unslop._vendor.*"
+ignore_errors = true
