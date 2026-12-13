@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import types
 from collections.abc import Mapping
 from typing import Any
@@ -190,11 +191,19 @@ def _fake_google(monkeypatch: pytest.MonkeyPatch, credentials: Any) -> list[list
         scopes_asked.append(scopes)
         return credentials, "project"
 
-    import google.auth
-    import google.auth.transport.requests as transport
-
-    monkeypatch.setattr(google.auth, "default", default)
-    monkeypatch.setattr(transport, "AuthorizedSession", _Session)
+    # Stand-in modules, so these tests neither need nor touch the real Google library: CI
+    # installs without the google extra.
+    google = types.ModuleType("google")
+    auth = types.ModuleType("google.auth")
+    transport = types.ModuleType("google.auth.transport")
+    requests = types.ModuleType("google.auth.transport.requests")
+    auth.default = default  # type: ignore[attr-defined]
+    requests.AuthorizedSession = _Session  # type: ignore[attr-defined]
+    google.auth = auth  # type: ignore[attr-defined]
+    auth.transport = transport  # type: ignore[attr-defined]
+    transport.requests = requests  # type: ignore[attr-defined]
+    for module in (google, auth, transport, requests):
+        monkeypatch.setitem(sys.modules, module.__name__, module)
     _Session.made = []
     return scopes_asked
 
