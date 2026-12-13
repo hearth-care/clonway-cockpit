@@ -42,16 +42,16 @@
 **Interfaces:**
 - Produces: `EmailRepliesSwitch(enabled: bool = False, access_group: str = "")` (frozen dataclass, exported from `clonway_cockpit.persona`); `Persona.email_replies: EmailRepliesSwitch` (default `EmailRepliesSwitch()`).
 
-- [ ] **Step 1: Write failing tests** in `tests/test_persona.py`:
+- [x] **Step 1: Write failing tests** in `tests/test_persona.py`:
   - `test_a_persona_without_the_table_has_email_replies_off`: `Persona.from_dict({"handle": "ada", "name": "Ada Marsh", "domain": "books"}).email_replies == EmailRepliesSwitch()` and `.enabled is False`.
   - `test_the_table_switches_email_replies_on`: with `email="agent@example.test"` and `email_replies={"enabled": True, "access_group": "access@example.test"}` the switch is `EmailRepliesSwitch(True, "access@example.test")` (group lower-cased and stripped).
   - `test_an_unknown_key_in_the_table_is_refused`: `{"enabeld": True}` raises `PersonaError`.
   - `test_enabled_needs_an_access_group`, `test_enabled_needs_the_persona_email`, `test_enabled_must_be_a_boolean` (`"yes"` raises), `test_the_table_must_be_a_table` (a string raises): each raises `PersonaError`.
   - `test_load_persona_reads_the_table_from_toml`: a TOML file with the `[email_replies]` table loads the switch.
-- [ ] **Step 2: Run** `uv run pytest tests/test_persona.py -q`; expect the new tests to fail.
-- [ ] **Step 3: Implement** `EmailRepliesSwitch` and its parsing in `Persona.from_dict` (a private `_email_replies(data, email) -> EmailRepliesSwitch`). Update the module docstring's sentence about carrying no capability: the persona carries no domain capability, but it does declare which shared abilities are switched on.
-- [ ] **Step 4: Document** the table in `docs/personas.md` (the three-line TOML example from the spec and the strict-loading rules).
-- [ ] **Step 5: Run the four verification commands; commit** `Persona: an [email_replies] switch`.
+- [x] **Step 2: Run** `uv run pytest tests/test_persona.py -q`; expect the new tests to fail.
+- [x] **Step 3: Implement** `EmailRepliesSwitch` and its parsing in `Persona.from_dict` (a private `_email_replies(data, email) -> EmailRepliesSwitch`). Update the module docstring's sentence about carrying no capability: the persona carries no domain capability, but it does declare which shared abilities are switched on.
+- [x] **Step 4: Document** the table in `docs/personas.md` (the three-line TOML example from the spec and the strict-loading rules).
+- [x] **Step 5: Run the four verification commands; commit** `Persona: an [email_replies] switch`.
 
 ### Task 2: The gate, the words and the record
 
@@ -62,10 +62,10 @@
 **Interfaces:**
 - Produces: `gate.Inbound`, `gate.Verdict(reason, sender)`, `gate.judge(msg: Inbound, *, allowed: frozenset[str], mailbox: str, answered_today: int) -> Verdict`; `words.own_words(body: str) -> str`; `store.SeenStore(path: Path)` with the source's methods unchanged; `store.MAX_FAILURES`.
 
-- [ ] **Step 1: Port the tests** `test_gate.py`, `test_words.py`, `test_store.py` from the source tests, changing imports to `clonway_cockpit.email_replies`, the reason names and parameter name per Global Constraints, and every address to the `example.test` addresses.
-- [ ] **Step 2: Run** `uv run pytest tests/email_replies -q`; expect import errors.
-- [ ] **Step 3: Port** `gate.py`, `words.py`, `store.py` from the source. `store.py` used `xbook.atomic`; replace it with `clonway_cockpit.obs.atomicio.atomic_write_bytes` for the write and keep the source's lock file behaviour with `fcntl.flock` on the lock path. Remove every bookkeeper-specific name from comments and log lines ("Milo" -> "the agent").
-- [ ] **Step 4: Run the four verification commands; commit** `Email replies: the gate, the sender's own words and the record`.
+- [x] **Step 1: Port the tests** `test_gate.py`, `test_words.py`, `test_store.py` from the source tests, changing imports to `clonway_cockpit.email_replies`, the reason names and parameter name per Global Constraints, and every address to the `example.test` addresses.
+- [x] **Step 2: Run** `uv run pytest tests/email_replies -q`; expect import errors.
+- [x] **Step 3: Port** `gate.py`, `words.py`, `store.py` from the source. `store.py` used `xbook.atomic`; replace it with `clonway_cockpit.obs.atomicio.atomic_write_bytes` for the write and keep the source's lock file behaviour with `fcntl.flock` on the lock path. Remove every bookkeeper-specific name from comments and log lines ("Milo" -> "the agent").
+- [x] **Step 4: Run the four verification commands; commit** `Email replies: the gate, the sender's own words and the record`.
 
 ### Task 3: The access list, the loop and the entry point
 
@@ -83,13 +83,13 @@
   - `check.run(*, now, reader, turn, send, store, allowed, mailbox, emit) -> CheckOutcome` where `emit: Callable[..., None]` is called as `emit(kind, name, **fields)` in place of the source's `obs_event`.
   - `entry.check_for(persona: Persona, *, now: datetime, reader: MailboxReader, turn: Turn, send: Callable[..., Any], state_dir: Path, emit: Callable[..., None], read_group: Callable[[str], frozenset[str]] | None = None) -> CheckOutcome | None`. Returns `None` and touches nothing when `persona.email_replies.enabled` is false. Otherwise: `read_group` defaults to `lambda g: members(g, get=live_get())`; on `AccessListUnavailable` it answers nobody, writes nothing to the record, and emits `("error", "email_replies.access_list_unreadable", cause=<type name of the cause>)` at most once per UK day, using marker file `state_dir / "access-list-alert.json"` whose write is guarded against `OSError`, then returns `CheckOutcome(0, 0, 0, 0)`. The record is `SeenStore(state_dir / "seen.json")`. The mailbox is `persona.email` lower-cased.
 
-- [ ] **Step 1: Port the tests** `test_access_list.py` and `test_check.py` from the source with the renames; the source's CLI tests for the unreadable list (in the bookkeeper's `tests/email_replies/test_cli.py` or similar: find the tests that assert the once-a-day alert and the guarded marker) become `test_entry.py` against `check_for`. Add:
+- [x] **Step 1: Port the tests** `test_access_list.py` and `test_check.py` from the source with the renames; the source's CLI tests for the unreadable list (in the bookkeeper's `tests/email_replies/test_cli.py` or similar: find the tests that assert the once-a-day alert and the guarded marker) become `test_entry.py` against `check_for`. Add:
   - `test_a_persona_with_the_switch_off_reads_nothing`: reader and `read_group` are fakes that fail the test if called; result is `None`.
   - `test_an_empty_group_answers_nobody`.
   - `test_cc_only_mail_never_has_its_body_fetched` (already in the source; keep it).
-- [ ] **Step 2: Run**; expect failures.
-- [ ] **Step 3: Port** `access_list.py` (drop the env-var reading: the group comes from the persona) and `check.py`; write `entry.py`. `live_get` keeps the source's method (the worker's own default credentials, scope `https://www.googleapis.com/auth/cloud-identity.groups.readonly`) but must not import `httpx`: use `google.auth.transport.requests.AuthorizedSession`, imported inside the function, and send the header `x-goog-user-project` only when the credentials report a `quota_project_id`.
-- [ ] **Step 4: Run the four verification commands; commit** `Email replies: the access list, the check and the per-agent entry point`.
+- [x] **Step 2: Run**; expect failures.
+- [x] **Step 3: Port** `access_list.py` (drop the env-var reading: the group comes from the persona) and `check.py`; write `entry.py`. `live_get` keeps the source's method (the worker's own default credentials, scope `https://www.googleapis.com/auth/cloud-identity.groups.readonly`) but must not import `httpx`: use `google.auth.transport.requests.AuthorizedSession`, imported inside the function, and send the header `x-goog-user-project` only when the credentials report a `quota_project_id`.
+- [x] **Step 4: Run the four verification commands; commit** `Email replies: the access list, the check and the per-agent entry point`.
 
 ### Task 4: A Gmail mailbox, a colleague turn and the conformance kit
 
@@ -106,8 +106,29 @@
   - `turn.colleague_email_turn(colleague, *, model, role, tools, max_rounds=8) -> Turn`: runs `colleague_engine.run_turn` with the colleague's system prompt plus one fixed paragraph saying the answer is an email (plain text, no Chat formatting, never promises a change was made), with the sender's own words as the user text and the quoted text as context. Returns `TurnResult(text, ok=True)`; an `EmptyAnswer` or any exception from the model returns `TurnResult("", ok=False)`.
   - `conformance.run_email_reply_conformance(make: Callable[[Scenario], CheckOutcome | None]) -> None` with the four scenarios named in the spec, each asserting on a fake mailbox the kit supplies. Mirror the style of `colleague_conformance.py`.
 
-- [ ] **Step 1: Write failing tests**: `test_gmail.py` against a fake service object that records calls (search asks for `format="metadata"`; a repeated `Authentication-Results` header is kept as two values in order; `send` posts `threadId` and the `In-Reply-To`, `References`, `Reply-To` headers); `test_turn.py` with a fake model (answer text passes through; an empty answer gives `ok=False`); `test_conformance.py` running the kit against `check_for` wired to fakes, and against a deliberately broken wiring that answers strangers, which the kit must fail.
-- [ ] **Step 2: Run**; expect failures.
-- [ ] **Step 3: Implement** the three modules.
-- [ ] **Step 4: Write** `docs/email-replies.md` (what the base provides, what a worker supplies, the persona switch, the fail-closed rules, a twenty-line wiring example) and the `CHANGELOG.md` entry under `[0.8.0] - 2026-12-13` (Added: email replies; the persona switch). Bump the version and run `uv lock`.
-- [ ] **Step 5: Run the four verification commands and any docs tests; commit** `Email replies: Gmail mailbox, colleague turn, conformance kit; release 0.8.0`.
+- [x] **Step 1: Write failing tests**: `test_gmail.py` against a fake service object that records calls (search asks for `format="metadata"`; a repeated `Authentication-Results` header is kept as two values in order; `send` posts `threadId` and the `In-Reply-To`, `References`, `Reply-To` headers); `test_turn.py` with a fake model (answer text passes through; an empty answer gives `ok=False`); `test_conformance.py` running the kit against `check_for` wired to fakes, and against a deliberately broken wiring that answers strangers, which the kit must fail.
+- [x] **Step 2: Run**; expect failures.
+- [x] **Step 3: Implement** the three modules.
+- [x] **Step 4: Write** `docs/email-replies.md` (what the base provides, what a worker supplies, the persona switch, the fail-closed rules, a twenty-line wiring example) and the `CHANGELOG.md` entry under `[0.8.0] - 2026-12-13` (Added: email replies; the persona switch). Bump the version and run `uv lock`.
+- [x] **Step 5: Run the four verification commands and any docs tests; commit** `Email replies: Gmail mailbox, colleague turn, conformance kit; release 0.8.0`.
+
+---
+
+## What happened (13 December 2026)
+
+All four tasks were built and each passed an independent review with nothing to fix. Changes
+from the plan as written:
+
+- The access-list read is stricter than the bookkeeper's original: a membership of an
+  unrecognised shape makes the whole list unavailable, where the original skipped it. Known
+  non-sender member types (groups, service accounts) are still skipped.
+- `check_for` catches any failure of the check itself (a damaged record included), raises one
+  `email_replies.check_failed` error event and reports one failure, so no worker has to remember
+  to wrap it.
+- `GmailMailbox` takes the sending identity once, when it is built; a header-read failure on one
+  message leaves that message for the next run.
+- The shared reader and gate were run read-only against a real mailbox: a listed sender's message
+  passed and an unlisted sender's was refused. Sending through `GmailMailbox.send` has not yet
+  been run against a live mailbox; the first worker to use it proves it.
+- `docs/pin-sync.md` now says v0.8.0 is supported while its recipe still shows v0.4.0, because a
+  test pins that line. Left for the pin-automation work.
