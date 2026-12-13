@@ -29,6 +29,21 @@ registry.all()              # -> sorted by handle
 
 `handle`/`name`/`domain` are required; a missing one or a bad handle raises `PersonaError`.
 
+## Switching on email replies
+
+A persona can switch on the shared "answer an allow-listed sender's email" ability:
+
+```toml
+[email_replies]
+enabled = true
+access_group = "agent-email-access@example.test"
+```
+
+`Persona.email_replies` is an `EmailRepliesSwitch` (default: not enabled). Loading is strict: an
+unknown key in the table (a misspelt `enabeld` fails rather than loading as "off"), a non-boolean
+`enabled`, `enabled = true` without an `access_group`, or `enabled = true` on a persona with no
+`email`, raises `PersonaError`. The persona's `email` is the mailbox that is read and answered from.
+
 ## Format — and the YAML escape hatch
 
 The batteries-included loader reads **TOML** (`load_persona(path)`, `PersonaRegistry.load_dir`)

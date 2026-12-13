@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from clonway_cockpit.persona import (
+    EmailRepliesSwitch,
     Persona,
     PersonaError,
     PersonaRegistry,
@@ -88,3 +89,74 @@ def test_registry_load_dir_reads_shipped_examples():
 def test_registry_load_dir_missing_raises(tmp_path: Path):
     with pytest.raises(PersonaError, match="not found"):
         PersonaRegistry.load_dir(tmp_path / "nope")
+
+
+_BASE = {"handle": "ada", "name": "Ada Marsh", "domain": "books"}
+
+
+def test_a_persona_without_the_table_has_email_replies_off():
+    p = Persona.from_dict(_BASE)
+    assert p.email_replies == EmailRepliesSwitch()
+    assert p.email_replies.enabled is False
+
+
+def test_the_table_switches_email_replies_on():
+    p = Persona.from_dict(
+        {
+            **_BASE,
+            "email": "agent@example.test",
+            "email_replies": {"enabled": True, "access_group": " Access@Example.test "},
+        }
+    )
+    assert p.email_replies == EmailRepliesSwitch(True, "access@example.test")
+
+
+def test_an_unknown_key_in_the_table_is_refused():
+    with pytest.raises(PersonaError):
+        Persona.from_dict(
+            {**_BASE, "email": "agent@example.test", "email_replies": {"enabeld": True}}
+        )
+
+
+def test_enabled_needs_an_access_group():
+    with pytest.raises(PersonaError):
+        Persona.from_dict(
+            {**_BASE, "email": "agent@example.test", "email_replies": {"enabled": True}}
+        )
+
+
+def test_enabled_needs_the_persona_email():
+    with pytest.raises(PersonaError):
+        Persona.from_dict(
+            {
+                **_BASE,
+                "email_replies": {"enabled": True, "access_group": "access@example.test"},
+            }
+        )
+
+
+def test_enabled_must_be_a_boolean():
+    with pytest.raises(PersonaError):
+        Persona.from_dict(
+            {
+                **_BASE,
+                "email": "agent@example.test",
+                "email_replies": {"enabled": "yes", "access_group": "access@example.test"},
+            }
+        )
+
+
+def test_the_table_must_be_a_table():
+    with pytest.raises(PersonaError):
+        Persona.from_dict({**_BASE, "email_replies": "on"})
+
+
+def test_load_persona_reads_the_table_from_toml(tmp_path: Path):
+    f = tmp_path / "ada.toml"
+    f.write_text(
+        'handle = "ada"\nname = "Ada Marsh"\ndomain = "books"\n'
+        'email = "agent@example.test"\n\n[email_replies]\nenabled = true\n'
+        'access_group = "access@example.test"\n',
+        encoding="utf-8",
+    )
+    assert load_persona(f).email_replies == EmailRepliesSwitch(True, "access@example.test")
