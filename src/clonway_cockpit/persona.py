@@ -1,8 +1,9 @@
 """Persona identity — the thin, worker-agnostic "face" layer.
 
 A :class:`Persona` is the colleague an owner DMs/emails: a name, a handle, an email,
-an avatar, a voice, and a one-line domain ("what this colleague owns"). It carries NO
-domain capability — the toolkit (the worker repo) is the hands; the persona is the face.
+an avatar, a voice, and a one-line domain ("what this colleague owns"). It carries no
+domain capability, but it does declare which shared abilities are switched on — the toolkit
+(the worker repo) is the hands; the persona is the face.
 "Hire the persona, not the program": a new colleague is a new persona pointed at a toolkit.
 
 The framework owns only the *shape* + load/validate (stdlib ``tomllib`` — the core stays
@@ -14,7 +15,7 @@ from __future__ import annotations
 
 import re
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 # A handle is a stable, addressable slug (e.g. "milo") — lowercase, used to @-address the
@@ -29,6 +30,39 @@ class PersonaError(ValueError):
 
 
 @dataclass(frozen=True)
+class EmailRepliesSwitch:
+    """Whether the agent answers an allow-listed sender's email, and which group lists them."""
+
+    enabled: bool = False
+    access_group: str = ""
+
+
+_EMAIL_REPLIES_KEYS = frozenset({"enabled", "access_group"})
+
+
+def _email_replies(data: object, email: str) -> EmailRepliesSwitch:
+    if data is None:
+        return EmailRepliesSwitch()
+    if not isinstance(data, dict):
+        raise PersonaError("persona [email_replies] must be a table")
+    unknown = sorted(set(data) - _EMAIL_REPLIES_KEYS)
+    if unknown:
+        raise PersonaError(f"persona [email_replies] has unknown key(s): {unknown}")
+    enabled = data.get("enabled", False)
+    if not isinstance(enabled, bool):
+        raise PersonaError("persona [email_replies] enabled must be true or false")
+    group = data.get("access_group", "")
+    if not isinstance(group, str):
+        raise PersonaError("persona [email_replies] access_group must be a string")
+    group = group.strip().lower()
+    if enabled and not group:
+        raise PersonaError("persona [email_replies] enabled needs an access_group")
+    if enabled and not email:
+        raise PersonaError("persona [email_replies] enabled needs the persona's email")
+    return EmailRepliesSwitch(enabled=enabled, access_group=group)
+
+
+@dataclass(frozen=True)
 class Persona:
     """One colleague's identity. ``handle``/``name``/``domain`` are required; the rest are
     presentation the surface resolves (an ``avatar_ref`` is a worker-resolved path/emoji)."""
@@ -39,6 +73,7 @@ class Persona:
     email: str = ""
     avatar_ref: str = ""  # path / url / emoji, resolved by the surface
     voice: str = ""  # short style descriptor for the persona's writing
+    email_replies: EmailRepliesSwitch = field(default_factory=EmailRepliesSwitch)
 
     @staticmethod
     def from_dict(data: dict) -> Persona:
@@ -52,13 +87,15 @@ class Persona:
             raise PersonaError(
                 f"persona handle {handle!r} must be a lowercase slug ([a-z0-9] then [a-z0-9_-])"
             )
+        email = str(data.get("email", "")).strip()
         return Persona(
             handle=handle,
             name=str(data["name"]).strip(),
             domain=str(data["domain"]).strip(),
-            email=str(data.get("email", "")).strip(),
+            email=email,
             avatar_ref=str(data.get("avatar_ref", "")).strip(),
             voice=str(data.get("voice", "")).strip(),
+            email_replies=_email_replies(data.get("email_replies"), email),
         )
 
 
