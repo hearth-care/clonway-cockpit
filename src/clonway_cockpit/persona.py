@@ -51,7 +51,10 @@ def _email_replies(data: object, email: str) -> EmailRepliesSwitch:
     enabled = data.get("enabled", False)
     if not isinstance(enabled, bool):
         raise PersonaError("persona [email_replies] enabled must be true or false")
-    group = str(data.get("access_group", "")).strip().lower()
+    group = data.get("access_group", "")
+    if not isinstance(group, str):
+        raise PersonaError("persona [email_replies] access_group must be a string")
+    group = group.strip().lower()
     if enabled and not group:
         raise PersonaError("persona [email_replies] enabled needs an access_group")
     if enabled and not email:

@@ -151,6 +151,18 @@ def test_the_table_must_be_a_table():
         Persona.from_dict({**_BASE, "email_replies": "on"})
 
 
+@pytest.mark.parametrize("group", [True, 1, ["access@example.test"]])
+def test_access_group_must_be_a_string(group):
+    with pytest.raises(PersonaError):
+        Persona.from_dict(
+            {
+                **_BASE,
+                "email": "agent@example.test",
+                "email_replies": {"enabled": True, "access_group": group},
+            }
+        )
+
+
 def test_load_persona_reads_the_table_from_toml(tmp_path: Path):
     f = tmp_path / "ada.toml"
     f.write_text(
