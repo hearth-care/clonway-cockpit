@@ -73,7 +73,9 @@ def check_for(
 
     Returns None, having read and written nothing, when the persona's switch is off. Only mail
     from a member of the persona's access group to the persona's own address is answered, and
-    only to that member.
+    only to that member. A fault that stops the check itself (a damaged record, a mailbox that
+    cannot be searched) stops it where it is, with nothing further answered, raises one
+    ``email_replies.check_failed`` error event and returns ``CheckOutcome(0, 0, 0, 1)``.
     """
     switch = persona.email_replies
     if not switch.enabled:
@@ -87,13 +89,20 @@ def check_for(
         return CheckOutcome(0, 0, 0, 0)
     if not isinstance(allowed, frozenset) or not all(isinstance(a, str) for a in allowed):
         raise TypeError("the access list must be a frozenset of addresses")
-    return run(
-        now=now,
-        reader=reader,
-        turn=turn,
-        send=send,
-        store=SeenStore(state_dir / _RECORD),
-        allowed=allowed,
-        mailbox=persona.email.lower(),
-        emit=emit,
-    )
+    try:
+        return run(
+            now=now,
+            reader=reader,
+            turn=turn,
+            send=send,
+            store=SeenStore(state_dir / _RECORD),
+            allowed=allowed,
+            mailbox=persona.email.lower(),
+            emit=emit,
+        )
+    except Exception as exc:  # noqa: BLE001 — a damaged record or a mailbox fault answers nobody
+        # Nothing is retried and nothing is repaired here: a damaged record started afresh would
+        # answer every message in the search window a second time, so a person looks at it.
+        log.error("email replies: the check stopped: %s", type(exc).__name__)
+        emit("error", "email_replies.check_failed", cause=type(exc).__name__)
+        return CheckOutcome(0, 0, 0, 1)

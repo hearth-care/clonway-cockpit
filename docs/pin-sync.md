@@ -1,6 +1,6 @@
 # Fleet Pin Sync
 
-Supported: v0.4.0
+Supported: v0.8.0
 
 Workers pin clonway-cockpit release tags, not raw SHAs and not `main`. The supported line above
 is the single source an agent or doctor check should read when deciding whether a worker is on the

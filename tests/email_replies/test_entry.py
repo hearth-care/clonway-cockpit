@@ -344,3 +344,39 @@ def test_no_credentials_for_the_default_group_read_is_an_unreadable_list(
     assert events.raised == [
         ("error", "email_replies.access_list_unreadable", {"cause": "RuntimeError"})
     ]
+
+
+@pytest.mark.parametrize("damage", ["not json", "[]", '{"messages": []}'])
+def test_a_damaged_record_answers_nobody_and_raises_one_error(tmp_path: Path, damage: str) -> None:
+    (tmp_path / "seen.json").write_text(damage, encoding="utf-8")
+    events = Events()
+    mailbox = FakeMailbox(_message())
+
+    outcome = _check(mailbox, tmp_path, read_group=lambda _: frozenset({OWNER}), emit=events)
+
+    assert outcome == CheckOutcome(0, 0, 0, 1)
+    assert mailbox.sent == [] and mailbox.turns == []
+    assert events.raised == [
+        ("error", "email_replies.check_failed", {"cause": damage_cause(damage)})
+    ]
+    # The damaged record is left as it was for a person to look at.
+    assert (tmp_path / "seen.json").read_text(encoding="utf-8") == damage
+
+
+def damage_cause(damage: str) -> str:
+    return "JSONDecodeError" if damage == "not json" else "ValueError"
+
+
+def test_any_fault_inside_the_check_answers_nobody_and_raises_one_error(tmp_path: Path) -> None:
+    class Broken(FakeMailbox):
+        def search_messages(self, query: str, **kwargs: Any) -> list[Message]:
+            raise ConnectionError("mailbox for owner@example.test is down")
+
+    events = Events()
+    mailbox = Broken(_message())
+
+    outcome = _check(mailbox, tmp_path, read_group=lambda _: frozenset({OWNER}), emit=events)
+
+    assert outcome == CheckOutcome(0, 0, 0, 1)
+    assert mailbox.sent == []
+    assert events.raised == [("error", "email_replies.check_failed", {"cause": "ConnectionError"})]

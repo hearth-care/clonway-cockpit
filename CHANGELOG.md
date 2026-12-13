@@ -11,6 +11,30 @@ Record them here and bump the release tag before merging.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-13
+
+### Added
+
+- **Email replies, opt-in (no behaviour change for any worker until it adds the persona table
+  and calls `check_for`).** `clonway_cockpit.email_replies` lets an agent answer email from the
+  members of one Google group, built once here so every worker answers by the same rules. It
+  holds the sender gate (`gate.judge`), the sender's own words (`words.own_words`), the record of
+  handled messages (`store.SeenStore`), the group read through the Cloud Identity API
+  (`access_list.members`, `live_get`), the loop (`check.run`) and the entry point
+  `check_for(persona, ...)`. Everything fails closed: an unreadable group answers nobody and
+  raises one `email_replies.access_list_unreadable` error event per UK day; a damaged record or
+  any other fault that stops the check answers nobody, raises `email_replies.check_failed` and
+  returns `CheckOutcome(0, 0, 0, 1)`; a crash between a send and its record is settled from the
+  agent's own thread, never by a second send. Ready-made parts for workers that want them:
+  `gmail.GmailMailbox` and `gmail.mailbox_for` (a Gmail reader and threaded sender over
+  credentials the worker builds; the `google` extra), `turn.colleague_email_turn` (a turn on the
+  shared colleague engine) and `conformance.run_email_reply_conformance`, five promises a
+  worker's tests run against its own wiring. See docs/email-replies.md.
+- The persona switch: an optional `[email_replies]` table in a persona's TOML file
+  (`enabled`, `access_group`), read into `Persona.email_replies` (`EmailRepliesSwitch`, off by
+  default). Loading is strict: an unknown key, `enabled = true` without `access_group`, or on a
+  persona with no `email`, is a `PersonaError`.
+
 ## [0.7.0] - 2026-12-12
 
 ### Changed
