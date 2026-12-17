@@ -113,19 +113,33 @@ class LiveReply:
             log.warning("live reply progress failed: %s", type(exc).__name__)
             return False
 
-    def finish(self, text: str) -> str:
-        """Edit the message into the final answer. Safe to call again (replay)."""
+    def _apply_card(self, text: str, card: dict) -> None:
+        # A transport without ``update_with_card`` shows the text alone, as it always did.
+        update = getattr(self._transport, "update_with_card", None)
+        if update is not None:
+            update(self._name, text, card)
+        else:
+            self._transport.update_text(self._name, text)
+
+    def finish(self, text: str, *, card: dict | None = None) -> str:
+        """Edit the message into the final answer, with ``card`` (one ``cardsV2`` item) beside it
+        when the transport can carry one. Safe to call again (replay)."""
         with self._lock:
             self._finished = True
             if not self._started:
                 # A replay may find the placeholder an earlier attempt created: edit it if it
                 # exists (a create would hit the 409 path and leave the old text in place).
                 try:
-                    self._transport.update_text(self._name, text)
+                    if card is not None:
+                        self._apply_card(text, card)
+                    else:
+                        self._transport.update_text(self._name, text)
                 except MessageNotFound:
                     self._name = self._transport.create_text(
                         self._space, text, message_id=live_message_id(self._key)
                     )
+                    if card is not None:
+                        self._apply_card(text, card)
                 self._started = True
                 self._last_text = text
                 self._last_write = self._clock()
@@ -134,11 +148,16 @@ class LiveReply:
             if remaining > 0:
                 self._sleep(remaining)
             try:
-                self._transport.update_text(self._name, text)
+                if card is not None:
+                    self._apply_card(text, card)
+                else:
+                    self._transport.update_text(self._name, text)
             except MessageNotFound:
                 self._name = self._transport.create_text(
                     self._space, text, message_id=live_message_id(self._key + ":final")
                 )
+                if card is not None:
+                    self._apply_card(text, card)
             self._last_text = text
             self._last_write = self._clock()
             return self._name

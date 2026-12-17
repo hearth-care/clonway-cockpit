@@ -11,6 +11,19 @@ Record them here and bump the release tag before merging.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-17
+
+### Added
+
+- **A colleague tool may return a card.** `colleague_engine.ToolAnswer(text, card, fallback)` lets a
+  `ColleagueTool` hand back one Google Chat `cardsV2` item beside its text. The model sees only the
+  text; `TurnResult.card` and `card_fallback` carry the last card of the turn, and
+  `LiveReply.finish(text, card=...)` applies it through an optional transport method
+  `update_with_card(message_name, text, card)`. A transport without that method, and a tool that
+  returns a plain string, behave exactly as before. If Chat refuses the card, `ColleagueChat`
+  edits the reply into the answer followed by the tool's fallback text. See
+  `docs/colleague-chat.md`.
+
 ## [0.8.0] - 2026-12-13
 
 ### Added

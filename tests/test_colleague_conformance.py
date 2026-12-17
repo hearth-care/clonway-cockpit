@@ -10,7 +10,7 @@ from clonway_cockpit.colleague_conformance import (
     dm_event,
     harness_for,
 )
-from clonway_cockpit.colleague_engine import ColleagueTool, ToolBox
+from clonway_cockpit.colleague_engine import ColleagueTool, ToolAnswer, ToolBox
 from clonway_cockpit.group_chat import FakeChatTransport
 from clonway_cockpit.live_reply import DEFAULT_FAILURE_TEXT, live_message_id
 from clonway_cockpit.persona import Persona
@@ -219,3 +219,77 @@ def test_addon_sender_is_read_from_chat_user():
     event = dm_event("hi", sender_email=OP, message_name="spaces/D/messages/9", shape="addon")
     assert "email" not in event["chat"]["messagePayload"]["message"]["sender"]
     assert normalize_event(event).sender_email == OP
+
+
+CARD = {"cardId": "f", "card": {}}
+
+
+class CardTransport(FakeChatTransport):
+    def __init__(self, refuse=False):
+        super().__init__()
+        self.refuse = refuse
+        self.cards: list[tuple[str, str, dict]] = []
+
+    def update_with_card(self, message_name, text, card):
+        if self.refuse:
+            raise RuntimeError("HTTP 400")
+        self.live[message_name] = text
+        self.cards.append((message_name, text, card))
+
+
+def card_chat(transport, fallback="F"):
+    model = ScriptedModel()
+    mem = Mem()
+    tools = ToolBox(
+        [
+            ColleagueTool(
+                "forecast",
+                "x",
+                {"type": "object"},
+                lambda a: ToolAnswer("2 rooms free", card=CARD, fallback=fallback),
+            )
+        ]
+    )
+    chat = ColleagueChat(
+        colleague=Colleague(Persona("vera", "Vera", "VAT"), SOUL),
+        model=model,
+        role="chat",
+        tools=tools,
+        transport=transport,
+        allowlist=frozenset({OP}),
+        memory=lambda s: mem,
+        min_interval=0,
+    )
+    model.tool_call("forecast")
+    model.answer("Two free.")
+    return chat, mem
+
+
+def run_dm(chat):
+    accepted = chat.accept(
+        dm_event("Who is free?", sender_email=OP, message_name="spaces/DM1/messages/9")
+    )
+    accepted.work()
+
+
+def test_card_rides_the_final_edit_and_memory_keeps_text_only():
+    transport = CardTransport()
+    chat, mem = card_chat(transport)
+    run_dm(chat)
+    assert transport.cards[-1][1:] == ("Two free.", CARD)
+    assert mem.turns[-1] == ("persona", "Two free.")
+
+
+def test_card_refused_falls_back_to_text():
+    transport = CardTransport(refuse=True)
+    chat, mem = card_chat(transport)
+    run_dm(chat)
+    assert list(transport.live.values())[-1] == "Two free.\n\nF"
+    assert mem.turns[-1] == ("persona", "Two free.")
+
+
+def test_card_refused_with_no_fallback_sends_the_answer_alone():
+    transport = CardTransport(refuse=True)
+    chat, _ = card_chat(transport, fallback="")
+    run_dm(chat)
+    assert list(transport.live.values())[-1] == "Two free."
