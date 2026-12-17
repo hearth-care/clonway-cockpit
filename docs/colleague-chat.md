@@ -49,6 +49,18 @@ through the worker's existing approval card and write gate. There is no second w
 that raises costs the turn nothing: the model is told "That didn't work: <ExceptionTypeName>." and
 only the exception type is logged.
 
+### A tool may also hand back a card
+
+A tool normally returns a string. It may instead return `ToolAnswer(text, card=..., fallback=...)`:
+`text` is what the model reads, `card` is one Google Chat `cardsV2` item (`{"cardId": ..., "card":
+{...}}`) and `fallback` is plain text for the case where Chat refuses the card. The model never sees
+the card. The reply's final edit carries the card beside the model's words, through an optional
+transport method `update_with_card(message_name, text, card)`; a transport without it shows the
+text alone. If several tools in one turn return cards, the last one is used. If the edit with the
+card raises, the reply is edited again as the answer plus a blank line plus `fallback` (the answer
+alone when `fallback` is empty). Memory records the answer text only. Cards are opt-in per tool, and
+a card is still display only: it must not carry a button that changes anything.
+
 ## Mounting it
 
 ```python

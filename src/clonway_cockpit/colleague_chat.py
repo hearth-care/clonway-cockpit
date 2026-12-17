@@ -28,7 +28,7 @@ from .chat_transport import (
     normalize_event,
 )
 from .colleague import Colleague
-from .colleague_engine import ToolBox, ToolCompleter, run_turn
+from .colleague_engine import ToolBox, ToolCompleter, TurnResult, run_turn
 from .gateway.types import Message
 from .live_reply import (
     DEFAULT_FAILURE_TEXT,
@@ -157,6 +157,17 @@ class ColleagueChat:
             space, self.greeting, message_id=live_message_id(f"greeting:{space}")
         )
 
+    def _finish(self, reply: LiveReply, answer: str, result: TurnResult) -> None:
+        if result.card is None:
+            reply.finish(answer)
+            return
+        try:
+            reply.finish(answer, card=result.card)
+        except Exception as exc:  # noqa: BLE001 - a refused card must not lose the answer.
+            log.warning("colleague chat card refused: %s", type(exc).__name__)
+            fallback = result.card_fallback
+            reply.finish(f"{answer}\n\n{fallback}" if fallback else answer)
+
     def _live_turn(self, norm: NormalizedChatEvent) -> None:
         name = norm.message_id
         if name and self.seen is not None and name in self.seen:
@@ -187,7 +198,7 @@ class ColleagueChat:
                     context_note=self.context_note() if self.context_note else None,
                 )
                 answer = to_chat_text(result.text)
-                reply.finish(answer)
+                self._finish(reply, answer, result)
         except BaseException as exc:
             log.warning("colleague chat turn failed: %s", type(exc).__name__)
             reply.fail(self.failure_text)

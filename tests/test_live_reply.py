@@ -223,3 +223,45 @@ def test_run_live_success_and_failure(monkeypatch):
     with pytest.raises(ValueError):
         run_live(tr2, "spaces/A", key="k", work=bad, min_interval=0)
     assert tr2.calls[-1][2] == DEFAULT_FAILURE_TEXT
+
+
+CARD = {"cardId": "f", "card": {"sections": []}}
+
+
+class CardRec(Rec):
+    def update_with_card(self, message_name, text, card):
+        self.calls.append(("update_with_card", message_name, text, card))
+        if self.fail_update is not None:
+            err, self.fail_update = self.fail_update, None  # gone once; the new message is fine
+            raise err
+
+
+def test_finish_with_card_uses_update_with_card():
+    tr = CardRec()
+    r, _, clock = make(tr)
+    r.start()
+    clock.t += 5
+    name = r.finish("Two free.", card=CARD)
+    assert tr.calls[-1] == ("update_with_card", name, "Two free.", CARD)
+
+
+def test_finish_with_card_on_text_only_transport_sends_text():
+    tr = Rec()
+    r, _, clock = make(tr)
+    r.start()
+    clock.t += 5
+    name = r.finish("Two free.", card=CARD)
+    assert tr.calls[-1] == ("update", name, "Two free.")
+
+
+def test_finish_with_card_when_message_gone_creates_text_then_applies_card():
+    tr = CardRec()
+    r, _, clock = make(tr)
+    r.start()
+    clock.t += 5
+    tr.fail_update = MessageNotFound()
+    name = r.finish("Two free.", card=CARD)
+    final = live_message_id("k:final")
+    assert tr.calls[-2] == ("create", "spaces/A", "Two free.", final)
+    assert name.endswith(final)
+    assert tr.calls[-1] == ("update_with_card", name, "Two free.", CARD)

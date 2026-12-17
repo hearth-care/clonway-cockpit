@@ -5,6 +5,7 @@ import pytest
 from clonway_cockpit.colleague_engine import (
     ColleagueTool,
     EmptyAnswer,
+    ToolAnswer,
     ToolBox,
     run_turn,
 )
@@ -158,3 +159,44 @@ def test_gateway_error_propagates():
             user_text="q",
             tools=box(),
         )
+
+
+CARD = {"cardId": "f", "card": {}}
+
+
+def card_box():
+    return ToolBox(
+        [
+            ColleagueTool(
+                "forecast",
+                "x",
+                {"type": "object"},
+                lambda a: ToolAnswer("2 rooms free", card=CARD, fallback="F"),
+            ),
+            ColleagueTool("plain", "x", {"type": "object"}, lambda a: "just text"),
+        ]
+    )
+
+
+def test_tool_answer_card_reaches_turn_result():
+    m = Model([call("forecast"), say("Two free.")])
+    r = run_turn(m, role="chat", system_prompt="S", history=[], user_text="q", tools=card_box())
+    assert r.text == "Two free."
+    assert r.card == CARD
+    assert r.card_fallback == "F"
+    tool_message = m.calls[1][0][-1]
+    assert tool_message["content"] == "2 rooms free"
+
+
+def test_plain_string_tool_has_no_card():
+    m = Model([call("plain"), say("ok")])
+    r = run_turn(m, role="chat", system_prompt="S", history=[], user_text="q", tools=card_box())
+    assert r.card is None and r.card_fallback == ""
+
+
+def test_toolbox_call_returns_the_answer_text_and_faults_keep_their_text():
+    b = card_box()
+    assert b.call("forecast", {}) == "2 rooms free"
+    assert b.answer("forecast", {}).card == CARD
+    assert b.answer("nope", {}).card is None
+    assert box().answer("boom", {}).text == "That didn't work: ZeroDivisionError."

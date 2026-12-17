@@ -41,13 +41,27 @@ class ToolCompleter(Protocol):
 
 
 @dataclass(frozen=True)
+class ToolAnswer:
+    """What a tool hands back when it has more than text to give.
+
+    ``text`` is all the model ever sees. ``card`` is one Google Chat ``cardsV2`` item that the
+    reply's final edit carries beside the model's words; ``fallback`` is the plain text sent
+    instead if Chat refuses the card.
+    """
+
+    text: str
+    card: dict | None = None
+    fallback: str = ""
+
+
+@dataclass(frozen=True)
 class ColleagueTool:
     """A read tool. ``progress`` is the honest line shown while it runs ("Checking the rota…")."""
 
     name: str
     description: str
     parameters: dict
-    run: Callable[[dict[str, Any]], str]
+    run: Callable[[dict[str, Any]], str | ToolAnswer]
     progress: str | None = None
 
 
@@ -81,15 +95,21 @@ class ToolBox:
             return tool.progress
         return self._default
 
-    def call(self, name: str, args: dict[str, Any]) -> str:
+    def answer(self, name: str, args: dict[str, Any]) -> ToolAnswer:
         tool = self._tools.get(name)
         if tool is None:
-            return TOOL_UNAVAILABLE
+            return ToolAnswer(TOOL_UNAVAILABLE)
         try:
-            return str(tool.run(args))
+            got = tool.run(args)
         except Exception as exc:  # noqa: BLE001 - a tool fault must not end the turn.
             log.warning("colleague tool %s failed: %s", name, type(exc).__name__)
-            return f"That didn't work: {type(exc).__name__}."
+            return ToolAnswer(f"That didn't work: {type(exc).__name__}.")
+        if isinstance(got, ToolAnswer):
+            return got
+        return ToolAnswer(str(got))
+
+    def call(self, name: str, args: dict[str, Any]) -> str:
+        return self.answer(name, args).text
 
 
 @dataclass
@@ -98,6 +118,8 @@ class TurnResult:
     tools_used: list[str] = field(default_factory=list)
     rounds: int = 0
     capped: bool = False
+    card: dict | None = None
+    card_fallback: str = ""
 
 
 def run_turn(
@@ -147,7 +169,11 @@ def run_turn(
             label = tools.progress_label(c.name)
             if label:
                 report_progress(label)
-            got = tools.call(c.name, c.arguments)
+            answer = tools.answer(c.name, c.arguments)
+            got = answer.text
+            if answer.card is not None:
+                result.card = answer.card
+                result.card_fallback = answer.fallback
             if len(got) > max_result_chars:
                 got = got[:max_result_chars] + RESULT_CUT
             result.tools_used.append(c.name)
