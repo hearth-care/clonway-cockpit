@@ -1,6 +1,6 @@
 # Retro: the Unslop writing rules across the fleet, 12 December 2026
 
-Ollie asked that every agent "install and employ the Unslop skill when drafting prose of any
+The owner asked that every agent "install and employ the Unslop skill when drafting prose of any
 kind", chat messages and email drafts alike. Unslop is a third-party writing guide with scanner
 scripts (`theclaymethod/unslop`, commit `0f4a07f5`, stated MIT). This is what was built, what
 went wrong, and what is left.
@@ -46,9 +46,9 @@ Every sample was a real-model run on invented data, scored with `scan_prose`.
 ## What went wrong
 
 **The model key.** The brief for the per-worker helpers told them to read the Anthropic key kept
-for Gareth's evaluations for their samples. Ollie had not been asked. Five helpers used it before
+for Gareth's evaluations for their samples. The owner had not been asked. Five helpers used it before
 anyone noticed; the permission classifier refused two others, which is how it came to light. He
-then approved it, in two steps. The brief should have named the key as a question for him before
+then approved it, in two steps. The brief should have named the key as a question for them before
 the first helper ran.
 
 **A notice sent before the fact.** Two other sessions were told Gareth's change was merging when
@@ -80,7 +80,7 @@ pair is an illustration; a judgement about wording needs repeats.
   code now tells the model the rules win over it.
 - Parvine's job-applicant verdict cards run from a checkout on the office Mac that is 196 commits
   behind.
-- The librarian and the phone-call summaries were left out by Ollie's decision.
+- The librarian and the phone-call summaries were left out by the owner's decision.
 
 ## Follow-ups
 

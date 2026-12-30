@@ -12,7 +12,7 @@
 - The spec: `docs/superpowers/specs/2026-06-10-xsource-auto-procurer-design.md` (this repo). §17 gotchas are mandatory reading.
 - The journey walkthrough: `docs/superpowers/specs/2026-06-10-xsource-journey.html` — frames 01–06, 08–09 are P1 acceptance targets.
 - Framework: `src/clonway_cockpit/registry.py` (CapabilitySpec), `walk.py` (Step/StepResult/make_walk_handler), `docs/onboarding-a-worker.md`, `docs/agent-screen-model.md`.
-- A real worked walk: run `grep -rln "make_walk_handler" /Users/olliepage/Developer/Auto-Bookkeeper/src/xbook | head -5` and read one hit end-to-end before Task 12.
+- A real worked walk: run `grep -rln "make_walk_handler" ~/Developer/Auto-Bookkeeper/src/xbook | head -5` and read one hit end-to-end before Task 12.
 
 **Conventions (from the owner's global rules — non-negotiable):** work on a `claude/*` branch; never commit to `main`; no `Co-Authored-By` trailers in commits; full pytest runs in CI, not in pre-commit hooks; no emoji in any TUI output.
 
@@ -26,7 +26,7 @@
 - [ ] **Step 1: Run copier**
 
 ```bash
-cd /Users/olliepage/Developer
+cd ~/Developer
 uvx copier copy ./clonway-cockpit ./Auto-Procurer
 # Answer prompts EXACTLY:
 #   worker_id: xsource
@@ -39,7 +39,7 @@ uvx copier copy ./clonway-cockpit ./Auto-Procurer
 - [ ] **Step 2: Install and verify the generated contract tests pass**
 
 ```bash
-cd /Users/olliepage/Developer/Auto-Procurer
+cd ~/Developer/Auto-Procurer
 uv sync
 uv run pytest -q
 ```
@@ -2033,7 +2033,7 @@ class Budget:
 - Create: `src/xsource/walks/__init__.py`, `src/xsource/walks/request_new.py`, `src/xsource/wiring.py`
 - Test: `tests/walks/test_request_new.py` (+ empty `tests/walks/__init__.py`)
 
-**BEFORE writing code in this task:** read `src/clonway_cockpit/walk.py` in the clonway-cockpit repo end-to-end (Step, StepResult, make_walk_handler, how preconditions and the apply gate flow), and read one real xbook walk: `grep -rln "make_walk_handler" /Users/olliepage/Developer/Auto-Bookkeeper/src/xbook | head -3`. Mirror the worked example's gate pattern exactly — do not invent your own. The journey HTML frames 02–08 are the render targets.
+**BEFORE writing code in this task:** read `src/clonway_cockpit/walk.py` in the clonway-cockpit repo end-to-end (Step, StepResult, make_walk_handler, how preconditions and the apply gate flow), and read one real xbook walk: `grep -rln "make_walk_handler" ~/Developer/Auto-Bookkeeper/src/xbook | head -3`. Mirror the worked example's gate pattern exactly — do not invent your own. The journey HTML frames 02–08 are the render targets.
 
 - [ ] **Step 1: Write `wiring.py` — the composition root (no test; it is pure assembly, integration-covered by Step 3)**
 

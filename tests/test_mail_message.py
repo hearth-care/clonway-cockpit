@@ -12,7 +12,7 @@ def _content_types(msg) -> set[str]:  # noqa: ANN001 - EmailMessage
 
 def test_build_message_is_multipart_alternative_with_both_parts() -> None:
     msg = build_message(
-        to="ollie.page@clonwaycare.co.uk",
+        to="robin.harper@clonwaycare.co.uk",
         sender=MailIdentity(address="milo.garth@clonwaycare.co.uk", display_name="Milo Garth"),
         subject="Daily digest",
         html="<p>Hello</p>",
@@ -27,7 +27,7 @@ def test_build_message_is_multipart_alternative_with_both_parts() -> None:
 
 def test_build_message_routes_from_through_mail_identity() -> None:
     msg = build_message(
-        to="ollie.page@clonwaycare.co.uk",
+        to="robin.harper@clonwaycare.co.uk",
         sender=MailIdentity(address="milo.garth@clonwaycare.co.uk", display_name="Milo Garth"),
         subject="x",
         html="<p>x</p>",
@@ -39,7 +39,7 @@ def test_build_message_routes_from_through_mail_identity() -> None:
 
 def test_build_message_accepts_a_bare_sender_string() -> None:
     msg = build_message(
-        to="ollie.page@clonwaycare.co.uk",
+        to="robin.harper@clonwaycare.co.uk",
         sender="milo.garth@clonwaycare.co.uk",
         subject="x",
         html="<p>x</p>",
@@ -62,7 +62,7 @@ def test_build_message_joins_multiple_recipients() -> None:
 def test_build_message_synthesises_a_plain_part_when_omitted() -> None:
     # No html-only emails: an omitted plain part is derived from the html.
     msg = build_message(
-        to="ollie.page@clonwaycare.co.uk",
+        to="robin.harper@clonwaycare.co.uk",
         sender="milo.garth@clonwaycare.co.uk",
         subject="x",
         html="<style>p{color:red}</style><p>Hello</p><div>World</div>",
@@ -75,7 +75,7 @@ def test_build_message_synthesises_a_plain_part_when_omitted() -> None:
 
 def test_to_raw_is_base64url_of_the_message() -> None:
     msg = build_message(
-        to="ollie.page@clonwaycare.co.uk",
+        to="robin.harper@clonwaycare.co.uk",
         sender="milo.garth@clonwaycare.co.uk",
         subject="Reconciliation",
         html="<p>x</p>",

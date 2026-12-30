@@ -53,7 +53,7 @@ Record them here and bump the release tag before merging.
 ### Changed
 
 - **Every prompt built by `compose_system_prompt` now carries the fleet's writing rules (a
-  behaviour change for every worker that composes a persona).** Ollie asked on 12 December 2026
+  behaviour change for every worker that composes a persona).** The owner asked on 12 December 2026
   that every agent write under the Unslop skill's rules. The composer now builds the soul,
   then `WRITING_RULES`, then the constitution, which stays last. **At the next pin bump a
   worker's chat replies and drafts change in style with no code change:** they open on the

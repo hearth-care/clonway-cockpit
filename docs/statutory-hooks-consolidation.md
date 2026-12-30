@@ -4,11 +4,11 @@ Generated: 2026-06-10
 
 ## Decision
 
-`/Users/olliepage/Developer/clonway-cockpit` is the canonical local checkout for this repository.
+`~/Developer/clonway-cockpit` is the canonical local checkout for this repository.
 Future statutory-hooks work should happen from that checkout, or from a worktree created from its
 current `main`.
 
-`/Users/olliepage/Developer/clonway-cockpit-statutory-hooks` should not be treated as a separate
+`~/Developer/clonway-cockpit-statutory-hooks` should not be treated as a separate
 project or source of truth. It points at the same GitHub repository and contains no local-only
 statutory hook work to port. It can be retired or archived after the operator no longer needs the
 old local directory.
@@ -75,11 +75,11 @@ tests/__pycache__/
 ## Useful Deltas
 
 There are no useful local deltas to port. The apparent delta from
-`/Users/olliepage/Developer/clonway-cockpit-statutory-hooks` to current `main` is just normal
+`~/Developer/clonway-cockpit-statutory-hooks` to current `main` is just normal
 repository history accumulated after that checkout stopped moving.
 
 ## Follow-Up
 
 The follow-on worker-template statutory-hooks workstream can proceed from current `main` without
 waiting for any code salvage from the old checkout. If it needs a branch, create a fresh worktree
-from the canonical checkout rather than reusing `/Users/olliepage/Developer/clonway-cockpit-statutory-hooks`.
+from the canonical checkout rather than reusing `~/Developer/clonway-cockpit-statutory-hooks`.

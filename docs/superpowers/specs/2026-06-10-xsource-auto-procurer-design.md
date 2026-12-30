@@ -20,7 +20,7 @@ xsource is a new Clonway AutoWorker. The owner runs a small care business; ad-ho
 Generate the skeleton with copier from this repo (clonway-cockpit):
 
 ```
-copier copy /Users/olliepage/Developer/clonway-cockpit ../Auto-Procurer
+copier copy ~/Developer/clonway-cockpit ../Auto-Procurer
 # prompts: worker_id=xsource · worker_title=Auto-Procurer · package_name=xsource
 #          deploy_shape=local · clonway_rev=main
 ```
@@ -35,7 +35,7 @@ Framework abstractions you will use (all in `src/clonway_cockpit/`):
 - `signals/` — `Signal(kind, title, detail, due_at, dedup_key, source_id)`; kinds used here: `action.required`, `deadline.approaching`, `anomaly.detected`. Emit to `gs://example-fleet-bucket/signals/xsource/latest.jsonl` (+ dated archive), flag-gated by `XSOURCE_EMIT_SIGNALS` (default OFF), empty `latest.jsonl` written on clean runs to clear stale sets.
 - `gateway/` — `Gateway.complete_structured(messages, schema, role=…)` for the triage call. **Caveat:** the gateway's OpenAI-compatible adapter may not pass Anthropic's server-side web-search tool; see §8.4.
 
-Register xsource in the xops roster: `/Users/olliepage/Developer/Auto-Orchestrator/src/xops/bridge/workers.py` — add `"xsource"` to `ROSTER` and `"auto-procurer": "xsource"` to `WORKER_ALIASES` (separate PR to that repo, phase 3).
+Register xsource in the xops roster: `~/Developer/Auto-Orchestrator/src/xops/bridge/workers.py` — add `"xsource"` to `ROSTER` and `"auto-procurer": "xsource"` to `WORKER_ALIASES` (separate PR to that repo, phase 3).
 
 ## 3. Decisions log (owner-approved; do not reopen casually)
 
@@ -180,7 +180,7 @@ No fabricated contact details, ratings, prices, or quotes — every shortlist/Sh
 
 ## 9. Outreach — reuse milo (journey frames 06–08)
 
-milo lives at `/Users/olliepage/Developer/Auto-Secretary/xquill/milo/` and is the **pattern source**; read it before building:
+milo lives at `~/Developer/Auto-Secretary/xquill/milo/` and is the **pattern source**; read it before building:
 
 - `daemon.py` — `run_milo_cycle()`: 60s poll loop, idempotency via SQLite `processed_messages`.
 - `handler.py` — `handle_forward()`: parse → find thread → cap context → draft → post → audit.

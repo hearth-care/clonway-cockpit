@@ -492,7 +492,7 @@ class TaskLedger:
 
 Wraps (does not modify) a `GroupSpace`: same constructor surface (`space_id`, `registry`,
 `transport`, `responder`, `max_persona_turns`, `domain_matches`) plus `owner_handle_line: str`
-(how the stall text addresses the owner, e.g. "Mr Page") — builds the inner `GroupSpace` in
+(how the stall text addresses the owner, e.g. "Mr Harper") — builds the inner `GroupSpace` in
 `__post_init__` and owns a `TaskLedger`.
 
 - `owner_says(text)` / `agent_says(handle, text)` → delegate to the inner space, then run the

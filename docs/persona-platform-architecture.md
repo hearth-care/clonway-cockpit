@@ -131,7 +131,7 @@ Three traps to design against from the start:
   `QUOTED` boundary holds inside the group exactly as it does in a DM.
 
 The division of labour: **the group is for standup, triage, and capturing shared facts; DMs are for
-deep work.** Saying "call me Mr Page" or "this resident always pays late" in the space is the
+deep work.** Saying "call me Mr Harper" or "this resident always pays late" in the space is the
 natural "tell once" write to shared memory (subject to the owner-only write boundary above).
 
 ## The model gateway — provider-agnostic
