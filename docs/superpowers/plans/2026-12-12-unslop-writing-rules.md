@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- The rules text is the block Ollie approved in the doc, character for character. No worker holds its own copy; all import `clonway_cockpit.writing_rules.WRITING_RULES`.
+- The rules text is the block the owner approved in the doc, character for character. No worker holds its own copy; all import `clonway_cockpit.writing_rules.WRITING_RULES`.
 - The mandatory safety rules stay last in every composed prompt.
 - Copied Unslop files change only in their import lines. Source commit `0f4a07f5ca8bb400b4d4450b00d67c6e4a30b85a`.
 - No live scanning or rewriting. `scan_prose` is called only from tests and evaluation scripts.
@@ -150,7 +150,7 @@ Composer covers chat. Apply `with_writing_rules` to: `admission_brief.py` SYSTEM
 
 ### Task 6: auto-inspector (Maud)
 
-`governance/care_questions.py` loads `config/souls/maud-care-questions.md` raw: wrap it with `with_writing_rules` where the system prompt is built. Terminal chat arrives through the composer. Merge is pre-approved by Ollie (decision 5) once tests pass and the sample is in the pull request.
+`governance/care_questions.py` loads `config/souls/maud-care-questions.md` raw: wrap it with `with_writing_rules` where the system prompt is built. Terminal chat arrives through the composer. Merge is pre-approved by the owner (decision 5) once tests pass and the sample is in the pull request.
 
 ### Task 7: auto-hr (Penny)
 
@@ -175,5 +175,5 @@ Pin moves from commit `97db7f28`. Apply `with_writing_rules` to the weekly synth
 ### Task 12: Confirm live and report
 
 - [x] For each merged worker: the deploy run finished green and the running revision is built from the merge commit.
-- [x] Tell Ollie which agents are covered and which are not, with each before-and-after pair.
+- [x] Tell the owner which agents are covered and which are not, with each before-and-after pair.
 - [x] Retro at `docs/retros/2026-12-12-unslop-writing-rules.md`.

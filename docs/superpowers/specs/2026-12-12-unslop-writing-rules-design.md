@@ -1,11 +1,11 @@
 # Unslop writing rules for every fleet agent: design
 
-Date: 12 December 2026. Owner: Ollie. Tracking home: the draft pull request on
+Date: 12 December 2026. Owner: the business owner. Tracking home: the draft pull request on
 `hearth-care/clonway-cockpit` that carries this file.
 
 ## Intent
 
-Ollie asked on 12 December 2026 that every Clonway agent, Gareth included, "install and employ
+The owner asked on 12 December 2026 that every Clonway agent, Gareth included, "install and employ
 the Unslop skill when drafting prose of any kind be that messages in Gchat or email drafts".
 Unslop is the open-source writing-cleanup skill at <https://github.com/theclaymethod/unslop>.
 
@@ -14,8 +14,8 @@ means two things here: the rules are written into the instructions each agent se
 whenever it writes for a person, and Unslop's own scanner is used to check what the agents
 write when they are tested.
 
-The design and five questions were put to Ollie in a Claude doc
-(<https://claude.ai/artifact/XZJAormN6xNA3Dk9tbZYT4>). His answers, read back from the doc at
+The design and five questions were put to the owner in a Claude doc
+(<https://claude.ai/artifact/XZJAormN6xNA3Dk9tbZYT4>). Their answers, read back from the doc at
 14:04 on 12 December 2026, are recorded under Decisions and settle the design.
 
 ## What Unslop is, and what is taken from it
@@ -48,7 +48,7 @@ Left out on purpose:
 - Any live rewriting pass. Unslop's own benchmark records its latest independent result for
   automatic rewriting as "no-ship".
 
-## Decisions (Ollie's answers)
+## Decisions (the owner's answers)
 
 1. **How far to go: C.** The rules go into every agent's instructions, and Unslop's own scanner
    scripts are copied into the framework to count flagged habits when each agent is tested.
@@ -56,7 +56,7 @@ Left out on purpose:
 2. **Family letters: B.** Unslop wins over the marketer's voice file. The example voice file
    loses its requests for em-dashes and groups of three, and the real voice file gets the same
    edit.
-3. **Secretary email drafts: C.** The text of Ollie's "writing" skill in the drafting
+3. **Secretary email drafts: C.** The text of the owner's "writing" skill in the drafting
    instructions is replaced by the Unslop block.
 4. **Edge of "all our agents": A.** Eight workers, listed under Coverage. The drive librarian's
    rename reasons and the phone system's call summaries stay out.
@@ -87,7 +87,7 @@ Left out on purpose:
 
 ### 1. The rules block (`clonway_cockpit.writing_rules`)
 
-`WRITING_RULES` holds the block exactly as shown to Ollie in the doc, which he left unedited.
+`WRITING_RULES` holds the block exactly as shown to the owner in the doc, which they left unedited.
 `with_writing_rules(prompt)` returns the prompt with the block appended after a separator, for
 instructions built outside the shared composer.
 
@@ -114,7 +114,7 @@ before-and-after tables. It is a test and evaluation aid; no agent calls it when
 ### 4. Precedence
 
 Inside the block: the agent's own tone, greeting, sign-off and layout stand; the rules cover
-what those leave open; facts outrank every rule. Two workers differ by Ollie's decision:
+what those leave open; facts outrank every rule. Two workers differ by the owner's decision:
 
 - Marketer: the block is followed by one line saying it wins over the voice notes on
   punctuation and grouping.
@@ -138,10 +138,10 @@ Out: auto-librarian, voip-monitor, intercall-bells.
 
 ## Approaches considered
 
-- **Rules in the shared composer, scanner copied from Unslop (chosen, Ollie's answer 1C).** One
+- **Rules in the shared composer, scanner copied from Unslop (chosen, the owner's answer 1C).** One
   copy of the rules, no added delay per message, and the check is Unslop's own code.
 - **Rules plus a checker we write.** My recommendation in the doc; avoids third-party code whose
-  licence is stated but not supplied. Ollie chose the Unslop scanner.
+  licence is stated but not supplied. The owner chose the Unslop scanner.
 - **A live second pass that rewrites on a hit.** Adds seconds and a second model call per hit,
   and automatic rewriting is the part Unslop's benchmark has not proven safe.
 

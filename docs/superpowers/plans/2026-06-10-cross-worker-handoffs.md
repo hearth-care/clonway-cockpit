@@ -2576,7 +2576,7 @@ def build_space(tmp_path: Path, completer, *, kits=None, max_persona_turns: int 
         registry=colleagues.registry,
         transport=transport,
         responder=responder,
-        owner_line="Mr Page",
+        owner_line="Mr Harper",
         max_persona_turns=max_persona_turns,
     )
     return colleagues, transport, space
@@ -2648,7 +2648,7 @@ def test_stall_escalates_once_and_duplicates_are_inert(tmp_path: Path) -> None:
     space.post_notice("vera", make_notice(recipient="vera"))
     texts = [text for _space_id, text in transport.posted]
     assert len(texts) == 1
-    assert "unresolved handoff #rtw-402" in texts[0] and "Mr Page" in texts[0]
+    assert "unresolved handoff #rtw-402" in texts[0] and "Mr Harper" in texts[0]
     space.post_notice("vera", make_notice(recipient="vera"))  # same task id again
     texts = [text for _space_id, text in transport.posted]
     assert len(texts) == 1  # no re-stall (once per task), duplicate notice inert

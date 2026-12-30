@@ -10,7 +10,7 @@
 
 **Scope note:** This plan is M1-*core* — the foundation plus the four screens on the "navigate to and run a walk" path. The remaining framework primitives (progress, doctor, filter, note, capability card, the two confirm screens, help) are a follow-on plan (M1-rest) using the identical model+parity pattern. The walk *review/apply* screen is built inside each worker walk (not a framework primitive), so it belongs to M3, not here.
 
-**Conventions for every code block below:** files live under `src/clonway_cockpit/` and `tests/`. All commands run from the worktree root `/Users/olliepage/Developer/clonway-cockpit/.claude/worktrees/agent-cockpit-spec`. Do NOT add `Co-Authored-By`/footers to commits (repo rule).
+**Conventions for every code block below:** files live under `src/clonway_cockpit/` and `tests/`. All commands run from the worktree root `~/Developer/clonway-cockpit/.claude/worktrees/agent-cockpit-spec`. Do NOT add `Co-Authored-By`/footers to commits (repo rule).
 
 ---
 

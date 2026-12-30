@@ -1,6 +1,6 @@
 """The writing rules every persona and every prose prompt in the fleet carries.
 
-Ollie asked on 12 December 2026 that every agent "install and employ" the Unslop skill
+The owner asked on 12 December 2026 that every agent "install and employ" the Unslop skill
 (https://github.com/theclaymethod/unslop, read at commit
 0f4a07f5ca8bb400b4d4450b00d67c6e4a30b85a, licence stated as MIT in its README). A deployed
 worker never reads a skill folder, so the rules are restated here in our own words, from
@@ -12,7 +12,7 @@ Left out on purpose: Unslop's advice to add opinions and anecdotes, to drop hedg
 
 :func:`clonway_cockpit.persona_soul.compose_system_prompt` adds :data:`WRITING_RULES` between a
 persona's soul and the constitution. :func:`with_writing_rules` is for a prompt built anywhere
-else. The wording was approved by Ollie as written; change it only with him.
+else. The wording was approved by the owner as written; change it only with them.
 """
 
 from __future__ import annotations

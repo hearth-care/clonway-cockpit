@@ -7,6 +7,12 @@ asserts in CI is agent-navigable; a worker that hasn't done those three things i
 the framework cannot enforce that from inside this repo. The global + Clonway-family CLAUDE.md
 rules layer on top.
 
+## Never write the owner's name
+
+The business is built to be sold, and this repository is public. Say "the owner" (or "the
+operator"), never the owner's name, in messages, code, comments, tests, configuration, guides,
+commit messages and pull requests. The exceptions are values that must match something real.
+
 ## Agent-navigability is the framework's whole point
 
 This framework is designed so that workers built on it can be **simultaneously a human TUI and
@@ -92,7 +98,7 @@ restated here rather than referenced. Local sessions also get the fuller version
 
 Write as a patient explainer addressing someone who knows their own business thoroughly but not
 the machinery you have been staring at for forty tool calls. Full sentences, connected paragraphs,
-ordinary English, British idiom. Ollie should never have to say "speak properly" or "in English?".
+ordinary English, British idiom. The owner should never have to say "speak properly" or "in English?".
 
 - **Explain, don't reference.** Unfold every internal term on first use; never let an identifier or
   status label (`agent:claimed`, `#1066`, "wave 3", "the same finding class") stand without a

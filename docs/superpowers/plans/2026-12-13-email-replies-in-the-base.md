@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-13-email-replies-in-the-base-design.md`
 
-**Source being moved:** the bookkeeper's package at `/Users/olliepage/Developer/_worktrees/occupancy/auto-bookkeeper-fees/src/xbook/email_replies/` and its tests at `/Users/olliepage/Developer/_worktrees/occupancy/auto-bookkeeper-fees/tests/email_replies/` (branch `claude/milo-email-access-group`, commit `6ff9cdc48`). Read-only: copy from it, never edit it.
+**Source being moved:** the bookkeeper's package at `~/Developer/_worktrees/occupancy/auto-bookkeeper-fees/src/xbook/email_replies/` and its tests at `~/Developer/_worktrees/occupancy/auto-bookkeeper-fees/tests/email_replies/` (branch `claude/milo-email-access-group`, commit `6ff9cdc48`). Read-only: copy from it, never edit it.
 
 ## Global Constraints
 

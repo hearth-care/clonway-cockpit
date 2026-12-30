@@ -90,8 +90,8 @@ Framework-only, purely additive, behind no-op defaults; human cockpit byte-ident
 
 ## Codebase orientation (for the next session)
 
-- **Framework:** `/Users/olliepage/Developer/clonway-cockpit` — `src/clonway_cockpit/`: `shell.py` (the home loop + `Host`), `walk.py` (the walk machine + `confirm_apply` write gate), `render.py` (Rich primitives + now the `model_*` builders), `registry.py` (`CapabilitySpec`/`WizardContext`/`BlastRadius`), `state.py` (`CockpitState`), `keys.py`, `model.py` (new), `agent.py` (new), `obs.py`/`signals/` (operational telemetry to the xops dashboard — not screen semantics).
-- **Consumers:** xbook = `/Users/olliepage/Developer/Auto-Bookkeeper` (package `xbook`; the cockpit is its "cockpit" with shelves A–G and walks under `src/xbook/cockpit/`). xops = `/Users/olliepage/Developer/Auto-Orchestrator` (package `xops`; a fleet bridge). Both pin `clonway-cockpit` by git rev.
+- **Framework:** `~/Developer/clonway-cockpit` — `src/clonway_cockpit/`: `shell.py` (the home loop + `Host`), `walk.py` (the walk machine + `confirm_apply` write gate), `render.py` (Rich primitives + now the `model_*` builders), `registry.py` (`CapabilitySpec`/`WizardContext`/`BlastRadius`), `state.py` (`CockpitState`), `keys.py`, `model.py` (new), `agent.py` (new), `obs.py`/`signals/` (operational telemetry to the xops dashboard — not screen semantics).
+- **Consumers:** xbook = `~/Developer/Auto-Bookkeeper` (package `xbook`; the cockpit is its "cockpit" with shelves A–G and walks under `src/xbook/cockpit/`). xops = `~/Developer/Auto-Orchestrator` (package `xops`; a fleet bridge). Both pin `clonway-cockpit` by git rev.
 - **Vocabulary:** *shelf* = top-level cockpit screen/section (A–G; xbook taxonomy in `render.SHELVES`). *walk* = guided flow (`explain → preconditions → review → apply-gated → summarise`). *pulse pills* = sync-status chips. *needs-you* = the actionable alerts list. *Host* = the worker-specific callback bundle the generic shell loop is parameterised on.
 - **Gates:** `make check` = `ruff check` + `ruff format --check` + `mypy src` + `pytest -q`. Python ≥3.12.
 

@@ -2,7 +2,7 @@
 
 These four files are copies of scripts from <https://github.com/theclaymethod/unslop>, taken at
 commit `0f4a07f5ca8bb400b4d4450b00d67c6e4a30b85a` (version 2.3.0) and read on 12 December 2026.
-Ollie chose on that day to use Unslop's own scanner rather than a checker written here.
+The owner chose on that day to use Unslop's own scanner rather than a checker written here.
 
 ## Licence
 

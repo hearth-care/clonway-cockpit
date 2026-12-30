@@ -2,7 +2,7 @@
 
 Run it with a single bare line (no env vars, nothing for the shell to mangle):
 
-    python3 /Users/olliepage/Developer/clonway-cockpit/.claude/worktrees/model-gateway/scripts/gateway_smoke.py
+    python3 ~/Developer/clonway-cockpit/.claude/worktrees/model-gateway/scripts/gateway_smoke.py
 
 It self-bootstraps its import path (the gateway is stdlib-only, so no uv / active
 venv is needed) and PROMPTS for the endpoint, model, and key. What to enter:

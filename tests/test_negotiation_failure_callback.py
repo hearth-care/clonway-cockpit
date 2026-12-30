@@ -109,7 +109,7 @@ def build_space(
         registry=colleagues.registry,
         transport=transport,
         responder=responder,
-        owner_line="Mr Page",
+        owner_line="Mr Harper",
         on_handoff_failed=on_handoff_failed,
     )
     return colleagues, transport, space

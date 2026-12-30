@@ -534,13 +534,13 @@ No Cloud Run; a launchd plist runs the command on a schedule with the flag set
 ```xml
 <key>ProgramArguments</key>
 <array>
-  <string>/Users/olliepage/Developer/Auto-Secretary/.venv/bin/xquill</string>
+  <string>/Users/you/Developer/Auto-Secretary/.venv/bin/xquill</string>
   <string>signals</string>
   <string>scan</string>
 </array>
 <key>EnvironmentVariables</key>
 <dict>
-  <key>HOME</key><string>/Users/olliepage</string>
+  <key>HOME</key><string>/Users/you</string>
   <key>XQUILL_EMIT_SIGNALS</key><string>1</string>
 </dict>
 <key>StartCalendarInterval</key>

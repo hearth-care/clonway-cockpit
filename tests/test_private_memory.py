@@ -119,7 +119,7 @@ def test_private_write_is_not_visible_in_shared_memory(tmp_path):
     private_root = tmp_path / "private"
     # the owner writes one real shared fact
     GovernedWriter(shared_dir).write(
-        name="boss", kind="preference", summary="call me Mr Page", source=OWNER
+        name="boss", kind="preference", summary="call me Mr Harper", source=OWNER
     )
     # a persona writes a *private* note that happens to share a name
     PersonaMemory(private_root, "milo").working.remember(
@@ -127,7 +127,7 @@ def test_private_write_is_not_visible_in_shared_memory(tmp_path):
     )
     shared = SharedMemory(shared_dir)
     # shared memory only ever sees the owner-written fact
-    assert shared.get("boss").summary == "call me Mr Page"
+    assert shared.get("boss").summary == "call me Mr Harper"
     assert len(shared.all()) == 1
     # and promotion into shared truth still requires the owner gate — a private note can't sneak in
     with pytest.raises(WriteRefused, match="not the owner"):
